@@ -70,10 +70,3 @@ vegetable, grain, meat, protein (eggs), sweet, processed, nuts, alcohol.
     playwright install chromium
     python tests/e2e_test.py
 
-## Limitations
-
-- FODMAP and fibre values are approximate per-serving estimates; portion size is not recorded.
-- Symptom items are a simplified subset of the GSRS, not the validated instrument.
-- Score weights are design choices, not fitted to outcomes.
-- The Prakriti questionnaire is not validated; Prakriti is not a biological measurement.
-- Demo data is synthetic, with a planted dairy effect used to validate the analysis.
