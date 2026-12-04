@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AyurGut – Gut Health & Ayurvedic Wellness Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f7f5ef; --surface:#fffefb; --line:#e6e1d4; --ink:#1d1c18; --ink2:#55524a; --muted:#8a867a;
+  --accent:#2f6b4f; --accent-soft:#e3efe8; --turmeric:#d99a1e; --turmeric-soft:#fbf1dc;
+  --series-1:#2a78d6; --series-2:#eb6834; --grid:#ece8dd;
+  --crit:#c0392b; --crit-soft:#fdecea; --good:#2f8a4e;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0 0 .4em;letter-spacing:-.01em}
+h2{font-size:1.45rem} h3{font-size:1.08rem}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 24px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:10px}
+.logo b{font-family:Fraunces,serif;font-size:1.4rem}
+.logo span{font-size:.78rem;color:var(--ink2)}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav a{padding:7px 12px;border-radius:8px;text-decoration:none;color:var(--ink2);font-weight:500;font-size:.92rem}
+nav a.on{background:var(--accent);color:#fff}
+nav a:not(.on):hover{background:var(--accent-soft)}
+main{max-width:1120px;margin:0 auto;padding:24px}
+.view{display:none} .view.on{display:block}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(440px,1fr))}
+@media (max-width:980px){.g2{grid-template-columns:1fr}}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.tile .k{font-size:.8rem;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.tile .v{font-family:Fraunces,serif;font-size:2rem;font-weight:700;margin:2px 0}
+.tile .s{font-size:.82rem;color:var(--muted)}
+.muted{color:var(--muted)} .small{font-size:.84rem} .ink2{color:var(--ink2)}
+.banner{border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;font-size:.92rem}
+.banner.warn{background:var(--turmeric-soft);border:1px solid #f0d9a8}
+.banner.crit{background:var(--crit-soft);border:1px solid #f3c2bc;color:#7a1f15}
+.banner.info{background:var(--accent-soft);border:1px solid #c7dfd1}
+button,.btn{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.ghost{background:transparent}
+button.danger{color:var(--crit);border-color:#f0c4be}
+button:hover{filter:brightness(.97)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{font-size:.88rem;color:var(--ink2)}
+input[type=datetime-local],input[type=date],input[type=text],input[type=number],select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;padding:4px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:.84rem;cursor:pointer;background:#fff;user-select:none}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip .f{font-size:.7rem;opacity:.75;margin-left:4px}
+.slider{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:10px;margin:6px 0}
+.bristol{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.bristol div{border:1px solid var(--line);border-radius:8px;padding:8px 6px;text-align:center;cursor:pointer;font-size:.74rem;background:#fff}
+.bristol div b{display:block;font-size:1.1rem;font-family:Fraunces,serif}
+.bristol div.on{border-color:var(--accent);background:var(--accent-soft)}
+.list{max-height:280px;overflow:auto;font-size:.86rem}
+.list .it{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--grid)}
+.list .it button{padding:2px 8px;font-size:.78rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--grid)}
+th{color:var(--ink2);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.76rem;font-weight:600}
+.pill.sig{background:#fde7dd;color:#9a3b12}
+.pill.ns{background:#eeece6;color:var(--ink2)}
+.pill.low{background:#eeece6;color:var(--muted)}
+.q{padding:12px 0;border-bottom:1px solid var(--grid)}
+.q .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;margin-top:6px}
+.q .opts div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:.86rem;background:#fff}
+.q .opts div.on{border-color:var(--turmeric);background:var(--turmeric-soft)}
+.bar{height:14px;border-radius:0 4px 4px 0;background:var(--series-1)}
+.dbar{display:grid;grid-template-columns:70px 1fr 48px;gap:10px;align-items:center;margin:8px 0}
+.track{background:var(--grid);border-radius:4px;height:14px}
+svg text{font-family:Inter,sans-serif}
+.tip{position:fixed;pointer-events:none;background:#1d1c18;color:#fff;font-size:.8rem;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:20;white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:.8rem;color:var(--ink2);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+ul.tips{margin:6px 0 0;padding-left:18px} ul.tips li{margin:4px 0}
+textarea{width:100%;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
+.foot{font-size:.78rem;color:var(--muted);text-align:center;padding:24px}
+@media (max-width:640px){main{padding:14px}.bristol{grid-template-columns:repeat(4,1fr)}nav{margin-left:0}}
+#chatFab{position:fixed;right:22px;bottom:22px;width:58px;height:58px;border-radius:50%;background:var(--accent);border:none;box-shadow:0 6px 20px rgba(0,0,0,.18);display:grid;place-items:center;z-index:30;padding:0}
+#fabDot{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:var(--turmeric);border:2px solid #fff;display:none}
+#chat{position:fixed;right:22px;bottom:92px;width:390px;max-width:calc(100vw - 24px);height:600px;max-height:calc(100vh - 120px);background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.2);display:none;flex-direction:column;z-index:31;overflow:hidden}
+#chat.on{display:flex}
+.ch-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--accent);color:#fff}
+.ch-head .small{opacity:.85}
+.ch-head button{color:#fff;border:none;font-size:1.1rem;padding:4px 8px}
+.ch-body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#faf8f2}
+.msg{max-width:85%;padding:9px 12px;border-radius:14px;font-size:.9rem;line-height:1.4}
+.msg.bot{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.me{background:var(--accent);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.msg.warn{background:var(--crit-soft);border-color:#f3c2bc;color:#7a1f15}
+.ch-foot{border-top:1px solid var(--line);padding:10px;display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow:auto}
+.qr{border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:999px;padding:6px 12px;font-size:.84rem}
+.qr.on{background:var(--accent);color:#fff}
+.qr.wide{flex:1 1 100%;border-radius:10px;text-align:left}
+.ch-in{display:flex;gap:6px;width:100%}
+.ch-in input{flex:1}
+.typing{color:var(--muted);font-size:.8rem;font-style:italic}
+.ring-txt{font-family:Fraunces,serif}
+.comp{display:grid;grid-template-columns:110px 1fr 54px;gap:10px;align-items:center;margin:9px 0;font-size:.88rem}
+.comp .why{grid-column:1/-1;margin-top:-4px;font-size:.8rem;color:var(--muted)}
+@media (max-width:640px){#chat{right:12px;bottom:84px;height:calc(100vh - 110px)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#2f6b4f"/><path d="M10 9c6 0 6 5 12 5M22 14c0 5-12 3-12 9M10 23h12" stroke="#fbf1dc" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    <div><b>AyurGut</b><br><span>Gut health tracking × Ayurvedic wellness</span></div>
+  </div>
+  <nav id="nav">
+    <a href="#report">Gut report</a><a href="#dashboard">Dashboard</a><a href="#log">Log</a><a href="#prakriti">Prakriti</a><a href="#insights">Insights</a><a href="#trial">Elimination trial</a><a href="#about">Method</a>
+  </nav>
+</header>
+<main>
+
+<!-- REPORT -->
+<section class="view" id="v-report">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <h2 style="margin:0">Gut wellness report</h2>
+    <div class="row"><label>Day</label><select id="repDay" onchange="renderReport()"></select><button class="primary" onclick="chatToggle(true)">Start today's check-in</button></div>
+  </div>
+  <div id="repFlags"></div>
+  <div id="repEmpty" class="banner info" style="display:none">No check-ins yet. Tap <b>Start today's check-in</b> (or the chat bubble), or load demo data: <button onclick="loadDemo()">Load demo data</button></div>
+  <div id="repBody">
+    <div class="grid g2">
+      <div class="card"><div class="row" style="gap:22px;align-items:center;flex-wrap:nowrap"><div id="ring"></div><div><div class="tile"><div class="k">Gut wellness score</div></div><div id="band" style="font-family:Fraunces,serif;font-size:1.5rem;font-weight:700"></div><div id="bandNote" class="small ink2"></div></div></div>
+        <p class="small muted" style="margin-top:12px">A rule-based summary of the day's self-reported habits and symptoms. It is not a medical measurement.</p></div>
+      <div class="card"><h3>Score breakdown</h3><div id="comps"></div></div>
+      <div class="card"><h3>Score trend</h3><div id="ch-score"></div><div class="legend"><span><i style="background:var(--series-1);opacity:.45"></i>Daily score</span><span><i style="background:var(--series-1)"></i>7-day rolling mean</span></div></div>
+      <div class="card"><h3>What you ate</h3><div id="diet"></div></div>
+      <div class="card"><h3>What would help (general guidance)</h3><div id="evid"></div></div>
+      <div class="card"><h3>Ayurvedic home remedies</h3><div class="small muted" style="margin-bottom:6px">Traditional kitchen remedies with limited clinical evidence. Shown for wellness information.</div><div id="remedy"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="view" id="v-dashboard">
+  <div id="redflag"></div>
+  <div id="empty" class="banner info" style="display:none">
+    No data yet. <b>Log entries</b> on the Log tab, or <button class="primary" onclick="loadDemo()">Load 28-day demo data</button>
+    <div class="small muted" style="margin-top:6px">Demo data is synthetic. It contains a planted dairy → bloating effect so you can check whether the analysis recovers it.</div>
+  </div>
+  <div class="grid g4" id="tiles"></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Daily symptom score</h3><div class="small muted">Bloating + pain + gas, 0–9 scale (daily mean)</div><div id="ch-trend"></div>
+      <div class="legend"><span><i style="background:var(--series-1);opacity:.45"></i>Daily mean</span><span><i style="background:var(--series-1)"></i>7-day rolling mean</span></div></div>
+    <div class="card"><h3>Stool form (Bristol scale)</h3><div class="small muted">Types 3–4 are the typical range; 1–2 suggest constipation, 6–7 loose stool</div><div id="ch-bristol"></div></div>
+    <div class="card"><h3>Weekly summary</h3><div id="weekly"></div></div>
+    <div class="card"><h3>Wellness suggestions</h3><div id="sugg"></div></div>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <button onclick="loadDemo()">Reload demo data</button>
+    <button onclick="exportData()">Export data (JSON)</button>
+    <button class="danger" onclick="clearAll()">Clear all data</button>
+  </div>
+  <div id="exportBox" style="display:none;margin-top:10px"><textarea id="exportTa" rows="6" readonly></textarea><button onclick="copyExport()" style="margin-top:6px">Copy</button> <span id="copyMsg" class="small muted"></span></div>
+</section>
+
+<!-- LOG -->
+<section class="view" id="v-log">
+  <h2>Log an entry</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Meal</h3>
+      <div class="row"><label>Time</label><input type="datetime-local" id="mealT"></div>
+      <div class="row" style="margin-top:8px"><input type="text" id="foodQ" placeholder="Search foods…" oninput="renderFoodChips()" style="flex:1"></div>
+      <div class="chips" id="foodChips"></div>
+      <div class="small muted">FODMAP: <b>L</b> low, <b>M</b> moderate, <b>H</b> high (approximate classification)</div>
+      <button class="primary" style="margin-top:10px" onclick="addMeal()">Save meal</button> <span id="mealMsg" class="small muted"></span>
+    </div>
+    <div class="card">
+      <h3>Symptoms</h3>
+      <div class="row"><label>Time</label><input type="datetime-local" id="symT"></div>
+      <div id="sliders"></div>
+      <div class="small ink2" style="margin-top:8px"><b>Red-flag check</b> (tick any that apply)</div>
+      <div id="flags" class="small"></div>
+      <button class="primary" style="margin-top:10px" onclick="addSym()">Save symptoms</button> <span id="symMsg" class="small muted"></span>
+    </div>
+    <div class="card">
+      <h3>Bowel movement</h3>
+      <div class="row"><label>Time</label><input type="datetime-local" id="bowT"></div>
+      <div class="bristol" id="bristolPick" style="margin-top:8px"></div>
+      <button class="primary" style="margin-top:10px" onclick="addBowel()">Save</button> <span id="bowMsg" class="small muted"></span>
+    </div>
+    <div class="card">
+      <h3>Water</h3>
+      <div class="row"><label>Date</label><input type="date" id="watD"></div>
+      <div class="row" style="margin-top:8px"><button onclick="addWater(250)">+ 250 ml glass</button><button onclick="addWater(500)">+ 500 ml bottle</button></div>
+      <div id="watToday" class="small ink2" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Recent entries</h3><div class="list" id="recent"></div></div>
+</section>
+
+<!-- PRAKRITI -->
+<section class="view" id="v-prakriti">
+  <h2>Prakriti questionnaire</h2>
+  <div class="banner warn">Prakriti and the doshas are <b>traditional Ayurvedic concepts</b>, not validated biological measurements. This questionnaire estimates self-reported tendencies for wellness information only. It is not a diagnosis.</div>
+  <div class="grid g2">
+    <div class="card"><div id="quiz"></div><button class="primary" style="margin-top:12px" onclick="scoreQuiz()">See my result</button> <span id="quizMsg" class="small muted"></span></div>
+    <div class="card"><h3>Your result</h3><div id="pres"></div></div>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section class="view" id="v-insights">
+  <h2>Food → symptom insights</h2>
+  <div class="banner info small">
+    <b>How this works.</b> Gut symptoms often appear hours after eating, so each symptom entry is matched to foods eaten <b>6–24 hours earlier</b>. For each food group, the app compares the mean symptom score when that group was eaten in the window against when it was not, then runs a <b>permutation test</b> (2,000 shuffles) to estimate how often a gap that large would appear by chance. Groups with fewer than 5 exposed or 5 unexposed entries are not tested.
+  </div>
+  <div class="card"><div id="assoc"></div></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>FODMAP load vs. symptoms</h3><div class="small muted">Each dot is one symptom entry. X = total FODMAP points eaten 6–24 h before (L=0, M=1, H=2).</div><div id="ch-fod"></div><div id="fodStat" class="small ink2"></div></div>
+    <div class="card"><h3>Read these results carefully</h3>
+      <ul class="tips small ink2">
+        <li><b>Association is not causation.</b> Foods eaten together (e.g. chai = dairy + caffeine) share their associations. A false link can appear for a food that only travels with the real trigger.</li>
+        <li><b>Multiple comparisons.</b> Testing many food groups at p &lt; 0.05 produces false positives. The table marks a result as strong only if it passes the Bonferroni-corrected threshold.</li>
+        <li><b>Self-reported data.</b> Symptom scores depend on memory and mood.</li>
+        <li><b>Confirm with a trial.</b> Use the Elimination trial tab to test a suspected trigger directly.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- TRIAL -->
+<section class="view" id="v-trial">
+  <h2>N-of-1 elimination trial</h2>
+  <div class="banner info small">An elimination trial tests one suspected trigger in three phases: <b>baseline</b> (eat normally), <b>elimination</b> (avoid the food group), and <b>reintroduction</b> (eat it again). A real sensitivity should show symptoms falling during elimination and rising again on reintroduction. The reintroduction phase matters: it guards against symptoms that would have improved anyway.</div>
+  <div class="card">
+    <div class="row">
+      <label>Food group</label><select id="trTag"></select>
+      <label>Baseline</label><input type="date" id="trB1"><span class="muted">→</span><input type="date" id="trB2">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label>Elimination</label><input type="date" id="trE1"><span class="muted">→</span><input type="date" id="trE2">
+      <label>Reintroduction</label><input type="date" id="trR1"><span class="muted">→</span><input type="date" id="trR2">
+    </div>
+    <div class="row" style="margin-top:10px"><button class="primary" onclick="runTrial()">Analyse trial</button><span class="small muted">Recommended: at least 7 days per phase.</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Mean daily symptom score by phase</h3><div id="ch-trial"></div></div>
+    <div class="card"><h3>Result</h3><div id="trialRes" class="ink2">Set phases and click <b>Analyse trial</b>.</div></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="view" id="v-about">
+  <h2>Method & limitations</h2>
+  <div class="grid g2">
+    <div class="card"><h3>What the app measures</h3>
+      <ul class="tips small ink2">
+        <li><b>Stool form:</b> Bristol Stool Form Scale (types 1–7), a standard clinical scale for stool consistency and a rough proxy for gut transit time.</li>
+        <li><b>Symptoms:</b> bloating, abdominal pain and gas, each rated 0–3. The items take inspiration from the Gastrointestinal Symptom Rating Scale (GSRS) but form a simplified subset, not the validated instrument.</li>
+        <li><b>Diet:</b> foods tagged by group (dairy, wheat, legumes, onion/garlic, fried, etc.) and approximate FODMAP level. FODMAPs are fermentable carbohydrates that gut bacteria ferment into gas, which gives a physiological link between food and bloating.</li>
+        <li><b>Hydration:</b> daily water intake.</li>
+      </ul></div>
+    <div class="card"><h3>Analysis</h3>
+      <ul class="tips small ink2">
+        <li><b>Lagged exposure window:</b> foods eaten 6–24 h before each symptom entry.</li>
+        <li><b>Permutation test:</b> distribution-free; no normality assumption needed for small samples.</li>
+        <li><b>Bonferroni correction</b> across all food groups tested.</li>
+        <li><b>N-of-1 trial:</b> baseline → elimination → reintroduction, compared with permutation tests on daily mean scores.</li>
+        <li><b>Prakriti:</b> 12-item self-report; the dominant dosha takes the highest share of answers.</li>
+      </ul></div>
+    <div class="card"><h3>Limitations</h3>
+      <ul class="tips small ink2">
+        <li>Prakriti/dosha scores lack scientific validation as biological measurements. The questionnaire's reliability is untested: a proper next step measures test-retest agreement and internal consistency (Cronbach's α) on a sample.</li>
+        <li>FODMAP levels are approximate group-level classifications for demonstration; real values depend on portion and preparation.</li>
+        <li>One person's data gives small samples; results are hypotheses to test, not conclusions.</li>
+        <li>Demo data is synthetic, generated with a known dairy effect to validate that the analysis can recover it.</li>
+      </ul></div>
+    <div class="card"><h3>Safety</h3>
+      <p class="small ink2">AyurGut gives general wellness information and does not diagnose or treat any condition. Red-flag symptoms (blood in stool, unexplained weight loss, symptoms that wake you at night, persistent vomiting, severe pain, difficulty swallowing) disable suggestions and prompt the user to see a doctor.</p>
+      <p class="small ink2">Data stays in this browser only.</p></div>
+  </div>
+</section>
+</main>
+<div class="foot">AyurGut · student project prototype · not medical advice</div>
+<div class="tip" id="tip"></div>
+<button id="chatFab" onclick="chatToggle()" aria-label="Open daily check-in">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+  <span id="fabDot"></span>
+</button>
+<div id="chat" role="dialog" aria-label="AyurGut daily check-in">
+  <div class="ch-head"><div><b>AyurGut check-in</b><div class="small" id="chSub">Daily gut questions · about 2 minutes</div></div><button class="ghost" onclick="chatToggle(false)" aria-label="Close">✕</button></div>
+  <div class="ch-body" id="chBody"></div>
+  <div class="ch-foot" id="chFoot"></div>
+</div>
+
+
+<script>
+/* ---------------- Reference data ---------------- */
+// fod: 0 low, 1 moderate, 2 high (approximate); fib: approx fibre g/serving
+const FOODS = [{"id":"rice","n":"Steamed rice","fod":0,"fib":0.6,"tags":["grain"]},{"id":"brown_rice","n":"Brown rice","fod":0,"fib":3.0,"tags":["grain"]},{"id":"jeera_rice","n":"Jeera rice","fod":0,"fib":1.0,"tags":["grain"]},{"id":"curd_rice","n":"Curd rice","fod":1,"fib":1.0,"tags":["grain","dairy"]},{"id":"lemon_rice","n":"Lemon rice","fod":0,"fib":1.5,"tags":["grain","nuts"]},{"id":"pulihora","n":"Tamarind rice (pulihora)","fod":1,"fib":2.0,"tags":["grain","spicy"]},{"id":"tomato_rice","n":"Tomato rice","fod":2,"fib":2.0,"tags":["grain","onion_garlic"]},{"id":"veg_pulao","n":"Veg pulao","fod":2,"fib":3.0,"tags":["grain","vegetable","onion_garlic"]},{"id":"fried_rice","n":"Fried rice","fod":2,"fib":1.5,"tags":["grain","onion_garlic","spicy"]},{"id":"khichdi","n":"Khichdi","fod":1,"fib":3.0,"tags":["grain","legume"]},{"id":"pongal","n":"Ven pongal","fod":1,"fib":2.0,"tags":["grain","legume"]},{"id":"roti","n":"Roti / chapati","fod":2,"fib":3.0,"tags":["wheat"]},{"id":"paratha","n":"Paratha (plain)","fod":2,"fib":3.0,"tags":["wheat","fried"]},{"id":"aloo_paratha","n":"Aloo paratha","fod":2,"fib":4.0,"tags":["wheat","fried","vegetable"]},{"id":"gobi_paratha","n":"Gobi paratha","fod":2,"fib":4.0,"tags":["wheat","fried","vegetable"]},{"id":"paneer_paratha","n":"Paneer paratha","fod":2,"fib":3.0,"tags":["wheat","fried","dairy"]},{"id":"thepla","n":"Methi thepla","fod":2,"fib":3.0,"tags":["wheat"]},{"id":"poori","n":"Poori","fod":2,"fib":2.0,"tags":["wheat","fried"]},{"id":"bhatura","n":"Chole bhature","fod":2,"fib":6.0,"tags":["wheat","fried","legume","onion_garlic"]},{"id":"naan","n":"Naan","fod":2,"fib":2.0,"tags":["wheat","dairy"]},{"id":"rumali","n":"Rumali roti","fod":2,"fib":1.5,"tags":["wheat"]},{"id":"jowar_roti","n":"Jowar / bajra roti","fod":0,"fib":4.0,"tags":["grain"]},{"id":"makki_roti","n":"Makki ki roti","fod":0,"fib":3.0,"tags":["grain"]},{"id":"ragi_mudde","n":"Ragi mudde / ragi ball","fod":0,"fib":3.0,"tags":["grain"]},{"id":"akki_roti","n":"Akki roti / rice roti","fod":0,"fib":1.0,"tags":["grain"]},{"id":"white_bread","n":"White bread","fod":2,"fib":1.0,"tags":["wheat","processed"]},{"id":"brown_bread","n":"Brown / whole wheat bread","fod":2,"fib":3.0,"tags":["wheat"]},{"id":"bread_omelette","n":"Bread omelette","fod":2,"fib":1.0,"tags":["wheat","protein"]},{"id":"bread_butter","n":"Bread butter / jam","fod":2,"fib":1.0,"tags":["wheat","dairy","sweet","processed"]},{"id":"pasta","n":"Pasta","fod":2,"fib":2.0,"tags":["wheat","dairy"]},{"id":"noodles","n":"Instant noodles","fod":2,"fib":1.0,"tags":["wheat","fried","processed"]},{"id":"hakka_noodles","n":"Hakka / chowmein noodles","fod":2,"fib":2.0,"tags":["wheat","onion_garlic","spicy"]},{"id":"oats","n":"Oats porridge","fod":1,"fib":4.0,"tags":["grain"]},{"id":"cornflakes","n":"Cornflakes with milk","fod":2,"fib":1.0,"tags":["grain","dairy","processed"]},{"id":"muesli","n":"Muesli","fod":2,"fib":4.0,"tags":["grain","nuts","dairy"]},{"id":"idli","n":"Idli","fod":1,"fib":1.5,"tags":["fermented"]},{"id":"rava_idli","n":"Rava idli","fod":2,"fib":2.0,"tags":["wheat","fermented"]},{"id":"dosa","n":"Plain dosa","fod":1,"fib":1.5,"tags":["fermented"]},{"id":"masala_dosa","n":"Masala dosa","fod":2,"fib":3.0,"tags":["fermented","vegetable","onion_garlic"]},{"id":"rava_dosa","n":"Rava dosa","fod":2,"fib":1.5,"tags":["wheat"]},{"id":"set_dosa","n":"Set dosa","fod":1,"fib":1.5,"tags":["fermented"]},{"id":"uttapam","n":"Uttapam","fod":2,"fib":2.0,"tags":["fermented","onion_garlic"]},{"id":"pesarattu","n":"Pesarattu","fod":1,"fib":4.0,"tags":["legume"]},{"id":"ragi_dosa","n":"Ragi dosa","fod":0,"fib":3.0,"tags":["grain"]},{"id":"neer_dosa","n":"Neer dosa","fod":0,"fib":0.5,"tags":["grain"]},{"id":"appam","n":"Appam","fod":0,"fib":1.0,"tags":["fermented"]},{"id":"idiyappam","n":"Idiyappam","fod":0,"fib":1.0,"tags":["grain"]},{"id":"puttu","n":"Puttu","fod":0,"fib":2.0,"tags":["grain"]},{"id":"upma","n":"Upma (rava)","fod":2,"fib":2.0,"tags":["wheat"]},{"id":"poha","n":"Poha","fod":0,"fib":1.5,"tags":["grain"]},{"id":"sabudana_khichdi","n":"Sabudana khichdi","fod":0,"fib":1.0,"tags":["grain","nuts"]},{"id":"medu_vada","n":"Medu vada","fod":2,"fib":3.0,"tags":["legume","fried"]},{"id":"sambar_vada","n":"Sambar vada","fod":2,"fib":5.0,"tags":["legume","fried","onion_garlic"]},{"id":"dhokla","n":"Dhokla / khaman","fod":1,"fib":2.0,"tags":["legume","fermented"]},{"id":"khandvi","n":"Khandvi","fod":1,"fib":1.5,"tags":["legume","dairy"]},{"id":"handvo","n":"Handvo","fod":2,"fib":3.0,"tags":["legume","fermented"]},{"id":"besan_chilla","n":"Besan / moong chilla","fod":1,"fib":3.0,"tags":["legume"]},{"id":"misal_pav","n":"Misal pav","fod":2,"fib":7.0,"tags":["legume","wheat","onion_garlic","spicy"]},{"id":"vada_pav","n":"Vada pav","fod":2,"fib":3.0,"tags":["wheat","fried","vegetable"]},{"id":"pav_bhaji","n":"Pav bhaji","fod":2,"fib":5.0,"tags":["wheat","vegetable","dairy","onion_garlic","spicy"]},{"id":"dabeli","n":"Dabeli","fod":2,"fib":3.0,"tags":["wheat","vegetable","spicy"]},{"id":"kachori","n":"Kachori","fod":2,"fib":3.0,"tags":["wheat","fried","legume"]},{"id":"khakhra","n":"Khakhra","fod":2,"fib":3.0,"tags":["wheat"]},{"id":"fafda","n":"Fafda","fod":1,"fib":2.0,"tags":["legume","fried"]},{"id":"dal","n":"Toor dal","fod":1,"fib":4.0,"tags":["legume"]},{"id":"dal_tadka","n":"Dal tadka / dal fry","fod":2,"fib":4.0,"tags":["legume","onion_garlic"]},{"id":"moong_dal","n":"Moong dal","fod":1,"fib":3.0,"tags":["legume"]},{"id":"masoor_dal","n":"Masoor dal","fod":1,"fib":4.0,"tags":["legume"]},{"id":"chana_dal","n":"Chana dal","fod":1,"fib":5.0,"tags":["legume"]},{"id":"dal_makhani","n":"Dal makhani","fod":2,"fib":6.0,"tags":["legume","dairy","onion_garlic"]},{"id":"rajma","n":"Rajma","fod":2,"fib":6.0,"tags":["legume","onion_garlic"]},{"id":"chole","n":"Chole / chana masala","fod":2,"fib":6.0,"tags":["legume","onion_garlic","spicy"]},{"id":"kala_chana","n":"Kala chana / sundal","fod":2,"fib":5.0,"tags":["legume"]},{"id":"lobia","n":"Lobia / black-eyed peas","fod":2,"fib":5.0,"tags":["legume","onion_garlic"]},{"id":"sambar","n":"Sambar","fod":2,"fib":4.0,"tags":["legume","vegetable","onion_garlic"]},{"id":"rasam","n":"Rasam","fod":2,"fib":1.0,"tags":["spicy","onion_garlic"]},{"id":"kadhi","n":"Kadhi","fod":1,"fib":1.0,"tags":["dairy","legume"]},{"id":"sprouts","n":"Sprouts salad","fod":0,"fib":3.0,"tags":["legume","vegetable"]},{"id":"vegcurry","n":"Mixed veg curry","fod":2,"fib":4.0,"tags":["vegetable","onion_garlic"]},{"id":"aloo_sabzi","n":"Aloo sabzi / potato fry","fod":2,"fib":3.0,"tags":["vegetable","onion_garlic"]},{"id":"aloo_gobi","n":"Aloo gobi","fod":2,"fib":4.0,"tags":["vegetable","onion_garlic"]},{"id":"aloo_matar","n":"Aloo matar","fod":2,"fib":5.0,"tags":["vegetable","onion_garlic"]},{"id":"bhindi","n":"Bhindi fry","fod":1,"fib":3.0,"tags":["vegetable"]},{"id":"baingan","n":"Baingan bharta / brinjal curry","fod":2,"fib":4.0,"tags":["vegetable","onion_garlic"]},{"id":"palak","n":"Palak sabzi","fod":1,"fib":3.0,"tags":["vegetable","onion_garlic"]},{"id":"saag","n":"Sarson ka saag","fod":1,"fib":4.0,"tags":["vegetable","dairy"]},{"id":"cabbage","n":"Cabbage / beans poriyal","fod":0,"fib":3.0,"tags":["vegetable"]},{"id":"lauki","n":"Lauki / bottle gourd","fod":0,"fib":2.0,"tags":["vegetable"]},{"id":"karela","n":"Karela / bitter gourd","fod":0,"fib":3.0,"tags":["vegetable"]},{"id":"avial","n":"Avial","fod":1,"fib":4.0,"tags":["vegetable","dairy"]},{"id":"kootu","n":"Kootu","fod":1,"fib":4.0,"tags":["vegetable","legume"]},{"id":"mushroom","n":"Mushroom masala","fod":2,"fib":2.0,"tags":["vegetable","onion_garlic"]},{"id":"dum_aloo","n":"Dum aloo","fod":2,"fib":3.0,"tags":["vegetable","dairy","onion_garlic","spicy"]},{"id":"malai_kofta","n":"Malai kofta","fod":2,"fib":2.0,"tags":["dairy","fried","onion_garlic"]},{"id":"undhiyu","n":"Undhiyu","fod":2,"fib":6.0,"tags":["vegetable","legume","fried"]},{"id":"salad","n":"Cucumber-carrot salad","fod":0,"fib":2.0,"tags":["vegetable"]},{"id":"paneer","n":"Paneer curry","fod":1,"fib":1.0,"tags":["dairy","onion_garlic"]},{"id":"palak_paneer","n":"Palak paneer","fod":1,"fib":3.0,"tags":["dairy","vegetable","onion_garlic"]},{"id":"paneer_butter","n":"Paneer butter masala","fod":2,"fib":1.5,"tags":["dairy","onion_garlic"]},{"id":"paneer_tikka","n":"Paneer tikka","fod":1,"fib":1.0,"tags":["dairy","spicy"]},{"id":"raita","n":"Raita","fod":1,"fib":0.5,"tags":["dairy","vegetable"]},{"id":"curd","n":"Curd / dahi","fod":1,"fib":0.0,"tags":["dairy"]},{"id":"ghee","n":"Ghee / butter","fod":0,"fib":0.0,"tags":["dairy"]},{"id":"cheese","n":"Cheese","fod":0,"fib":0.0,"tags":["dairy","processed"]},{"id":"chicken","n":"Chicken curry","fod":2,"fib":0.5,"tags":["meat","onion_garlic","spicy"]},{"id":"butter_chicken","n":"Butter chicken","fod":2,"fib":1.0,"tags":["meat","dairy","onion_garlic"]},{"id":"tandoori","n":"Tandoori chicken / tikka","fod":1,"fib":0.0,"tags":["meat","spicy"]},{"id":"chicken65","n":"Chicken 65 / chilli chicken","fod":2,"fib":0.5,"tags":["meat","fried","spicy","onion_garlic"]},{"id":"fried_chicken","n":"Fried chicken","fod":2,"fib":0.5,"tags":["meat","fried","wheat","processed"]},{"id":"grilled_chicken","n":"Grilled / boiled chicken","fod":0,"fib":0.0,"tags":["meat"]},{"id":"mutton","n":"Mutton curry","fod":2,"fib":0.5,"tags":["meat","onion_garlic","spicy"]},{"id":"keema","n":"Keema","fod":2,"fib":1.0,"tags":["meat","onion_garlic","spicy"]},{"id":"fish_curry","n":"Fish curry","fod":2,"fib":0.5,"tags":["meat","onion_garlic","spicy"]},{"id":"fish_fry","n":"Fish fry","fod":1,"fib":0.0,"tags":["meat","fried","spicy"]},{"id":"prawn","n":"Prawn curry / fry","fod":2,"fib":0.5,"tags":["meat","onion_garlic","spicy"]},{"id":"egg","n":"Boiled eggs","fod":0,"fib":0.0,"tags":["protein"]},{"id":"omelette","n":"Omelette / egg bhurji","fod":1,"fib":0.5,"tags":["protein","onion_garlic"]},{"id":"egg_curry","n":"Egg curry","fod":2,"fib":1.0,"tags":["protein","onion_garlic","spicy"]},{"id":"biryani","n":"Chicken biryani","fod":2,"fib":2.0,"tags":["grain","meat","onion_garlic","spicy"]},{"id":"mutton_biryani","n":"Mutton biryani","fod":2,"fib":2.0,"tags":["grain","meat","onion_garlic","spicy"]},{"id":"veg_biryani","n":"Veg biryani","fod":2,"fib":3.0,"tags":["grain","vegetable","onion_garlic","spicy"]},{"id":"egg_biryani","n":"Egg biryani","fod":2,"fib":2.0,"tags":["grain","protein","onion_garlic","spicy"]},{"id":"haleem","n":"Haleem","fod":2,"fib":4.0,"tags":["meat","wheat","legume","onion_garlic"]},{"id":"nihari","n":"Nihari / paya","fod":2,"fib":1.0,"tags":["meat","onion_garlic","spicy"]},{"id":"kebab","n":"Kebab","fod":2,"fib":0.5,"tags":["meat","onion_garlic","spicy"]},{"id":"shawarma","n":"Shawarma / roll","fod":2,"fib":2.0,"tags":["meat","wheat","onion_garlic"]},{"id":"momos","n":"Momos","fod":2,"fib":1.5,"tags":["wheat","onion_garlic"]},{"id":"samosa","n":"Samosa","fod":2,"fib":2.0,"tags":["wheat","fried","vegetable"]},{"id":"pakora","n":"Pakora / bajji","fod":1,"fib":2.0,"tags":["fried","legume"]},{"id":"mirchi_bajji","n":"Mirchi bajji","fod":1,"fib":2.0,"tags":["fried","legume","spicy"]},{"id":"bonda","n":"Bonda / aloo bonda","fod":1,"fib":2.0,"tags":["fried","legume","vegetable"]},{"id":"sabudana_vada","n":"Sabudana vada","fod":0,"fib":1.0,"tags":["fried","nuts"]},{"id":"aloo_tikki","n":"Aloo tikki","fod":1,"fib":2.0,"tags":["fried","vegetable"]},{"id":"pani_puri","n":"Pani puri / golgappa","fod":2,"fib":2.0,"tags":["wheat","fried","legume","spicy"]},{"id":"bhel","n":"Bhel puri","fod":2,"fib":2.0,"tags":["grain","onion_garlic","spicy"]},{"id":"sev_puri","n":"Sev / dahi puri","fod":2,"fib":2.0,"tags":["wheat","fried","dairy","spicy"]},{"id":"manchurian","n":"Gobi / veg manchurian","fod":2,"fib":2.0,"tags":["fried","vegetable","onion_garlic","spicy"]},{"id":"spring_roll","n":"Spring roll","fod":2,"fib":1.5,"tags":["wheat","fried","vegetable"]},{"id":"puff","n":"Veg / egg puff","fod":2,"fib":1.0,"tags":["wheat","fried","processed","onion_garlic"]},{"id":"burger","n":"Burger","fod":2,"fib":2.0,"tags":["wheat","fried","processed"]},{"id":"pizza","n":"Pizza","fod":2,"fib":2.0,"tags":["wheat","dairy","processed"]},{"id":"fries","n":"French fries","fod":0,"fib":3.0,"tags":["fried","processed"]},{"id":"sandwich","n":"Sandwich","fod":2,"fib":3.0,"tags":["wheat","vegetable","dairy"]},{"id":"chips","n":"Potato chips","fod":0,"fib":1.0,"tags":["fried","processed"]},{"id":"kurkure","n":"Kurkure / puffs","fod":1,"fib":0.5,"tags":["fried","processed","spicy"]},{"id":"namkeen","n":"Namkeen / mixture","fod":1,"fib":2.0,"tags":["fried","legume","processed"]},{"id":"murukku","n":"Murukku / chakli","fod":1,"fib":1.0,"tags":["fried","legume"]},{"id":"banana_chips","n":"Banana chips","fod":1,"fib":1.0,"tags":["fried","fruit"]},{"id":"papad","n":"Papad","fod":1,"fib":1.0,"tags":["legume","fried"]},{"id":"biscuits","n":"Biscuits / cookies","fod":2,"fib":0.5,"tags":["wheat","sweet","processed"]},{"id":"cake","n":"Cake / pastry","fod":2,"fib":0.5,"tags":["wheat","sweet","dairy","processed"]},{"id":"chocolate","n":"Chocolate","fod":1,"fib":1.0,"tags":["sweet","dairy","processed"]},{"id":"popcorn","n":"Popcorn","fod":0,"fib":3.0,"tags":["grain"]},{"id":"makhana","n":"Makhana (roasted)","fod":0,"fib":1.0,"tags":["nuts"]},{"id":"roasted_chana","n":"Roasted chana","fod":1,"fib":4.0,"tags":["legume"]},{"id":"peanuts","n":"Peanuts","fod":0,"fib":2.0,"tags":["nuts"]},{"id":"almonds","n":"Almonds","fod":1,"fib":3.0,"tags":["nuts"]},{"id":"cashews","n":"Cashews","fod":2,"fib":1.0,"tags":["nuts"]},{"id":"walnuts","n":"Walnuts","fod":0,"fib":2.0,"tags":["nuts"]},{"id":"raisins","n":"Raisins / dry fruits","fod":2,"fib":1.0,"tags":["fruit","sweet"]},{"id":"dates","n":"Dates","fod":2,"fib":3.0,"tags":["fruit","sweet"]},{"id":"peanut_butter","n":"Peanut butter","fod":0,"fib":2.0,"tags":["nuts","processed"]},{"id":"gulab_jamun","n":"Gulab jamun","fod":2,"fib":0.5,"tags":["sweet","dairy","fried"]},{"id":"jalebi","n":"Jalebi / imarti","fod":2,"fib":0.5,"tags":["sweet","wheat","fried"]},{"id":"rasgulla","n":"Rasgulla / rasmalai","fod":2,"fib":0.0,"tags":["sweet","dairy"]},{"id":"kheer","n":"Kheer / payasam","fod":2,"fib":0.5,"tags":["sweet","dairy","grain"]},{"id":"gajar_halwa","n":"Gajar halwa","fod":2,"fib":2.0,"tags":["sweet","dairy","vegetable"]},{"id":"sooji_halwa","n":"Sooji halwa / kesari","fod":2,"fib":0.5,"tags":["sweet","wheat","dairy"]},{"id":"laddu","n":"Laddu","fod":1,"fib":1.0,"tags":["sweet","legume","fried"]},{"id":"mysore_pak","n":"Mysore pak / sweet","fod":1,"fib":0.5,"tags":["sweet","legume","dairy"]},{"id":"kaju_katli","n":"Kaju katli","fod":2,"fib":0.5,"tags":["sweet","nuts"]},{"id":"barfi","n":"Barfi / peda","fod":2,"fib":0.0,"tags":["sweet","dairy"]},{"id":"double_ka_meetha","n":"Double ka meetha / shahi tukda","fod":2,"fib":0.5,"tags":["sweet","wheat","dairy","fried"]},{"id":"qubani","n":"Qubani ka meetha","fod":2,"fib":2.0,"tags":["sweet","fruit"]},{"id":"shrikhand","n":"Shrikhand","fod":1,"fib":0.0,"tags":["sweet","dairy"]},{"id":"puran_poli","n":"Puran poli / bobbatlu","fod":2,"fib":4.0,"tags":["sweet","wheat","legume"]},{"id":"modak","n":"Modak / kozhukattai","fod":1,"fib":1.0,"tags":["sweet","grain"]},{"id":"ariselu","n":"Ariselu / adhirasam","fod":1,"fib":0.5,"tags":["sweet","grain","fried"]},{"id":"ice_cream","n":"Ice cream / kulfi","fod":2,"fib":0.0,"tags":["sweet","dairy","processed"]},{"id":"falooda","n":"Falooda","fod":2,"fib":0.5,"tags":["sweet","dairy"]},{"id":"banana","n":"Banana","fod":1,"fib":3.0,"tags":["fruit"]},{"id":"apple","n":"Apple","fod":2,"fib":4.0,"tags":["fruit"]},{"id":"papaya","n":"Papaya","fod":0,"fib":2.5,"tags":["fruit"]},{"id":"mango","n":"Mango","fod":2,"fib":3.0,"tags":["fruit"]},{"id":"orange","n":"Orange / mosambi","fod":0,"fib":3.0,"tags":["fruit"]},{"id":"grapes","n":"Grapes","fod":0,"fib":1.0,"tags":["fruit"]},{"id":"watermelon","n":"Watermelon","fod":2,"fib":0.5,"tags":["fruit"]},{"id":"muskmelon","n":"Muskmelon","fod":0,"fib":1.0,"tags":["fruit"]},{"id":"pomegranate","n":"Pomegranate","fod":1,"fib":4.0,"tags":["fruit"]},{"id":"guava","n":"Guava","fod":1,"fib":5.0,"tags":["fruit"]},{"id":"pineapple","n":"Pineapple","fod":0,"fib":1.5,"tags":["fruit"]},{"id":"chikoo","n":"Chikoo / sapota","fod":1,"fib":5.0,"tags":["fruit"]},{"id":"pear","n":"Pear","fod":2,"fib":5.0,"tags":["fruit"]},{"id":"custard_apple","n":"Custard apple","fod":1,"fib":4.0,"tags":["fruit"]},{"id":"jackfruit","n":"Jackfruit","fod":2,"fib":2.0,"tags":["fruit"]},{"id":"lychee","n":"Lychee","fod":2,"fib":1.0,"tags":["fruit"]},{"id":"berries","n":"Strawberries / berries","fod":0,"fib":2.0,"tags":["fruit"]},{"id":"kiwi","n":"Kiwi","fod":0,"fib":2.0,"tags":["fruit"]},{"id":"jamun_fruit","n":"Jamun (fruit)","fod":1,"fib":1.0,"tags":["fruit"]},{"id":"coconut","n":"Coconut","fod":0,"fib":4.0,"tags":["fruit"]},{"id":"fruit_salad","n":"Fruit salad / fruit bowl","fod":1,"fib":3.0,"tags":["fruit"]},{"id":"chai","n":"Chai (milk tea)","fod":1,"fib":0.0,"tags":["dairy","caffeine"]},{"id":"black_tea","n":"Black / lemon tea","fod":0,"fib":0.0,"tags":["caffeine"]},{"id":"green_tea","n":"Green tea","fod":0,"fib":0.0,"tags":["caffeine"]},{"id":"herbal_tea","n":"Ginger / herbal tea (no milk)","fod":0,"fib":0.0,"tags":[]},{"id":"coffee","n":"Black coffee","fod":0,"fib":0.0,"tags":["caffeine"]},{"id":"filter_coffee","n":"Filter coffee / milk coffee","fod":1,"fib":0.0,"tags":["dairy","caffeine"]},{"id":"cold_coffee","n":"Cold coffee","fod":2,"fib":0.0,"tags":["dairy","caffeine","sweet"]},{"id":"milk","n":"Glass of milk","fod":2,"fib":0.0,"tags":["dairy"]},{"id":"haldi_milk","n":"Turmeric / badam milk","fod":2,"fib":0.5,"tags":["dairy","sweet"]},{"id":"malt_drink","n":"Horlicks / Bournvita","fod":2,"fib":0.5,"tags":["dairy","sweet","processed"]},{"id":"lassi","n":"Lassi","fod":1,"fib":0.0,"tags":["dairy","sweet"]},{"id":"buttermilk","n":"Buttermilk","fod":1,"fib":0.0,"tags":["dairy"]},{"id":"milkshake","n":"Milkshake","fod":2,"fib":1.0,"tags":["dairy","sweet","fruit"]},{"id":"thandai","n":"Thandai","fod":2,"fib":1.0,"tags":["dairy","nuts","sweet"]},{"id":"protein_shake","n":"Protein shake","fod":1,"fib":0.0,"tags":["dairy","processed"]},{"id":"nimbu_pani","n":"Nimbu pani / lemonade","fod":0,"fib":0.0,"tags":[]},{"id":"coconut_water","n":"Coconut water","fod":1,"fib":0.0,"tags":[]},{"id":"sugarcane","n":"Sugarcane juice","fod":1,"fib":0.0,"tags":["sweet"]},{"id":"fresh_juice","n":"Fresh fruit juice","fod":1,"fib":0.5,"tags":["fruit","sweet"]},{"id":"packaged_juice","n":"Packaged juice / Frooti","fod":2,"fib":0.0,"tags":["fruit","sweet","processed"]},{"id":"soft_drink","n":"Soft drink / cola","fod":1,"fib":0.0,"tags":["sweet","processed","caffeine"]},{"id":"energy_drink","n":"Energy drink","fod":1,"fib":0.0,"tags":["sweet","processed","caffeine"]},{"id":"jaljeera","n":"Jaljeera / aam panna","fod":0,"fib":0.0,"tags":["spicy"]},{"id":"rooh_afza","n":"Rooh Afza / sherbet","fod":0,"fib":0.0,"tags":["sweet"]},{"id":"ors","n":"ORS / electrolyte drink","fod":0,"fib":0.0,"tags":[]},{"id":"beer","n":"Beer","fod":1,"fib":0.0,"tags":["alcohol","wheat"]},{"id":"spirits","n":"Whisky / rum / vodka","fod":0,"fib":0.0,"tags":["alcohol"]},{"id":"wine","n":"Wine","fod":0,"fib":0.0,"tags":["alcohol"]},{"id":"pickle","n":"Pickle / achar","fod":1,"fib":0.5,"tags":["spicy","onion_garlic"]},{"id":"coconut_chutney","n":"Coconut chutney","fod":0,"fib":2.0,"tags":[]},{"id":"mint_chutney","n":"Green / tomato chutney","fod":2,"fib":1.0,"tags":["onion_garlic","spicy"]},{"id":"soup","n":"Soup","fod":2,"fib":1.5,"tags":["vegetable","onion_garlic"]},{"id":"honey","n":"Honey / jaggery","fod":2,"fib":0.0,"tags":["sweet"]}];
+const FMAP = Object.fromEntries(FOODS.map(f=>[f.id,f]));
+const TAGS = {dairy:'Dairy',meat:'Meat / fish',protein:'Eggs',sweet:'Sweets / sugary',processed:'Packaged / processed',nuts:'Nuts & seeds',alcohol:'Alcohol',wheat:'Wheat',legume:'Legumes',onion_garlic:'Onion / garlic',fried:'Fried food',spicy:'Spicy food',caffeine:'Caffeine',fruit:'Fruit',fermented:'Fermented batter',vegetable:'Vegetables',grain:'Rice / grains'};
+const FODL = ['L','M','H'];
+const SYMS = [['bloat','Bloating'],['pain','Abdominal pain'],['gas','Gas']];
+const FLAGS = [['blood','Blood in stool'],['weight','Unexplained weight loss'],['night','Symptoms wake me at night'],['vomit','Persistent vomiting'],['severe','Severe abdominal pain'],['swallow','Difficulty swallowing']];
+const BRISTOL = ['Separate hard lumps','Lumpy sausage','Cracked sausage','Smooth soft sausage','Soft blobs','Mushy, ragged','Watery'];
+const QUIZ = [
+ ['Body frame',['Thin, light, hard to gain weight','Medium, muscular','Broad, solid, gains weight easily']],
+ ['Skin',['Dry, rough, cool','Warm, oily, prone to redness/acne','Smooth, thick, moist']],
+ ['Hair',['Dry, frizzy, thin','Fine, early greying or thinning','Thick, wavy, oily']],
+ ['Appetite',['Irregular, sometimes forget to eat','Strong, irritable if a meal is missed','Steady, can skip meals easily']],
+ ['Digestion',['Variable, tends to gas and bloating','Quick, tends to acidity or heartburn','Slow, heavy feeling after meals']],
+ ['Sleep',['Light, interrupted','Moderate, sound','Deep, long, hard to wake']],
+ ['Under stress you tend to be',['Anxious, worried','Irritable, angry','Withdrawn, calm']],
+ ['Speech',['Fast, talkative','Sharp, precise','Slow, measured']],
+ ['Preferred climate',['Warm (dislike cold, wind)','Cool (dislike heat)','Warm and dry (dislike damp cold)']],
+ ['Energy pattern',['Bursts, tire quickly','Intense, focused','Steady, high endurance']],
+ ['Bowel tendency',['Dry, hard, irregular','Loose, frequent','Regular, slow, heavy']],
+ ['Memory',['Learn fast, forget fast','Sharp, clear','Slow to learn, long retention']],
+];
+const DOSHA = ['Vata','Pitta','Kapha'];
+const DCOL = ['#2a78d6','#eb6834','#1baf7a'];
+const DTIPS = {
+ Vata:['Traditionally advised: warm, cooked, moist foods (khichdi, soups) over raw, cold or dry foods.','Regular meal times and routine.','Warm water or ginger tea; reduce cold drinks.','Ayurveda considers sesame oil and ghee balancing in moderation.'],
+ Pitta:['Traditionally advised: cooling foods (cucumber, coconut water, sweet fruits); limit very spicy, sour, fried food.','Avoid skipping meals.','Room-temperature water; limit alcohol and excess caffeine.','Coriander and fennel are traditional cooling spices.'],
+ Kapha:['Traditionally advised: light, warm, lightly spiced meals; limit heavy, oily and very sweet foods.','Keep dinner lighter and earlier.','Regular physical activity.','Ginger, black pepper and turmeric are traditional warming spices.'],
+};
+
+/* ---------------- State ---------------- */
+const KEY='ayurgut_v1';
+let S = {meals:[],syms:[],bowel:[],water:{},prakriti:null,answers:{},checkins:{}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}}
+const H=3600e3, D=24*H;
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtT=t=>new Date(t).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fmtP=p=>p<0.001?'< 0.001':p.toFixed(3);
+const fmtD=k=>new Date(k+'T00:00').toLocaleDateString([], {day:'numeric',month:'short'});
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
+const score=s=>s.bloat+s.pain+s.gas;
+const nowLocal=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+
+/* ---------------- Seeded RNG + demo data ---------------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function loadDemo(){
+  const R=rng(42), pick=a=>a[Math.floor(R()*a.length)], N=(m,s)=>m+s*(Math.sqrt(-2*Math.log(R()+1e-9))*Math.cos(2*Math.PI*R()));
+  const t0=new Date();t0.setHours(0,0,0,0);const start=t0.getTime()-27*D;
+  const meals=[],syms=[],bowel=[],water={};
+  // phases: days 0-6 run-in, 7-13 baseline, 14-20 dairy elimination, 21-27 reintroduction
+  for(let d=0;d<28;d++){
+    const day=start+d*D, elim=d>=14&&d<=20;
+    const noDairy=a=>elim?a.filter(id=>!FMAP[id].tags.includes('dairy')):a;
+    const m1=[pick(['idli','dosa','poha','upma','oats','paratha'])]; if(R()<.75)m1.push(elim?'coffee':'chai'); if(R()<.3)m1.push(pick(['banana','papaya','apple']));
+    const m2=['rice',pick(['dal','rajma','chole','sambar','dal'])]; if(R()<.55)m2.push('curd'); if(R()<.5)m2.push(pick(['vegcurry','palak','salad']));
+    const m3=[pick(['roti','roti','rice'])]; m3.push(pick(['paneer','vegcurry','chicken','dal','palak','biryani'])); if(R()<.3)m3.push('milk');
+    meals.push({t:day+8.5*H+N(0,.4)*H,foods:noDairy(m1)});
+    meals.push({t:day+13.5*H+N(0,.4)*H,foods:noDairy(m2)});
+    if(R()<.35)meals.push({t:day+17*H,foods:noDairy([pick(['samosa','pakora','noodles']),elim?'coffee':'chai'])});
+    meals.push({t:day+20.5*H+N(0,.4)*H,foods:noDairy(m3).length?noDairy(m3):['rice','dal']});
+    water[dayKey(day)]=250*Math.round(N(7.5,1.5));
+  }
+  meals.forEach(m=>{if(!m.foods.length)m.foods=['rice']});
+  for(let d=0;d<28;d++){
+    const day=start+d*D;
+    for(const h of [10,16,22]){
+      const t=day+h*H+N(0,.3)*H;
+      const w=mealsInWindow(meals,t);
+      const dairy=w.some(m=>m.foods.some(id=>FMAP[id].tags.includes('dairy')))?1:0;
+      const fod=w.reduce((s,m)=>s+m.foods.reduce((a,id)=>a+FMAP[id].fod,0),0);
+      const lat=0.2+1.1*dairy+0.07*fod+N(0,.45);
+      const cl=v=>Math.max(0,Math.min(3,Math.round(v)));
+      syms.push({t,bloat:cl(lat),pain:cl(0.5*lat+N(0,.4)),gas:cl(0.6*dairy+0.06*fod+N(0,.5)),flags:[]});
+    }
+    const prevFib=meals.filter(m=>m.t>=day-D&&m.t<day).reduce((s,m)=>s+m.foods.reduce((a,id)=>a+FMAP[id].fib,0),0);
+    const prevDairy=meals.some(m=>m.t>=day-D&&m.t<day&&m.foods.some(id=>FMAP[id].tags.includes('dairy')));
+    let b=Math.round(N(prevFib<12?3:4,.6)+(prevDairy&&R()<.35?1.5:0)); b=Math.max(1,Math.min(7,b));
+    bowel.push({t:day+7.5*H+N(0,.5)*H,b});
+  }
+  S.meals=meals;S.syms=syms;S.bowel=bowel;S.water=water;S.demo={start,phases:[[7,13],[14,20],[21,27]]};
+  save();setTrialDefaults(true);render();
+}
+
+/* ---------------- Analysis ---------------- */
+function mealsInWindow(meals,t){return meals.filter(m=>m.t>=t-24*H&&m.t<=t-6*H)}
+function exposure(s,tag){return mealsInWindow(S.meals,s.t).some(m=>m.foods.some(id=>FMAP[id]&&FMAP[id].tags.includes(tag)))}
+function fodLoad(s){return mealsInWindow(S.meals,s.t).reduce((a,m)=>a+m.foods.reduce((b,id)=>b+(FMAP[id]?FMAP[id].fod:0),0),0)}
+function permTest(a,b,iters=2000,R=rng(7)){ // two-sided difference in means
+  const obs=mean(a)-mean(b), all=a.concat(b), na=a.length; let c=0;
+  const arr=all.slice();
+  for(let i=0;i<iters;i++){
+    for(let j=arr.length-1;j>0;j--){const k=Math.floor(R()*(j+1));[arr[j],arr[k]]=[arr[k],arr[j]]}
+    let sa=0;for(let j=0;j<na;j++)sa+=arr[j];
+    const d=sa/na-(all.reduce((x,y)=>x+y,0)-sa)/(arr.length-na);
+    if(Math.abs(d)>=Math.abs(obs)-1e-12)c++;
+  }
+  return {diff:obs,p:(c+1)/(iters+1)};
+}
+function pearson(x,y){const mx=mean(x),my=mean(y);let n=0,dx=0,dy=0;for(let i=0;i<x.length;i++){n+=(x[i]-mx)*(y[i]-my);dx+=(x[i]-mx)**2;dy+=(y[i]-my)**2}return dx&&dy?n/Math.sqrt(dx*dy):NaN}
+function associations(){
+  const syms=S.syms.filter(s=>S.meals.some(m=>m.t<=s.t-6*H&&m.t>=s.t-24*H));
+  const rows=[];
+  for(const tag of Object.keys(TAGS)){
+    const ex=[],un=[];
+    syms.forEach(s=>(exposure(s,tag)?ex:un).push(score(s)));
+    const ok=ex.length>=5&&un.length>=5;
+    rows.push({tag,ne:ex.length,nu:un.length,me:mean(ex),mu:mean(un),ok,...(ok?permTest(ex,un):{diff:NaN,p:NaN})});
+  }
+  const tested=rows.filter(r=>r.ok).length||1;
+  rows.forEach(r=>r.bonf=r.ok&&r.p<0.05/tested);
+  rows.sort((a,b)=>(b.ok-a.ok)||((b.diff||-99)-(a.diff||-99)));
+  return {rows,tested,n:syms.length};
+}
+function dailyScores(){
+  const by={};S.syms.forEach(s=>{(by[dayKey(s.t)]=by[dayKey(s.t)]||[]).push(score(s))});
+  return Object.keys(by).sort().map(k=>({k,v:mean(by[k])}));
+}
+
+/* ---------------- Charts (hand-built SVG) ---------------- */
+const tip=document.getElementById('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY-10)+'px'}
+function hideTip(){tip.style.opacity=0}
+function lineChart(el,pts,o={}){
+  const W=520,Hh=200,p={l:30,r:10,t:12,b:26};
+  if(pts.length<2){el.innerHTML='<p class="muted small">Not enough days logged yet.</p>';return}
+  const ymax=o.ymax||Math.max(4,Math.ceil(Math.max(...pts.map(d=>d.v))));
+  const x=i=>p.l+i*(W-p.l-p.r)/(pts.length-1), y=v=>p.t+(1-v/ymax)*(Hh-p.t-p.b);
+  const roll=pts.map((d,i)=>{const s=pts.slice(Math.max(0,i-6),i+1);return mean(s.map(q=>q.v))});
+  let g='';for(let v=0;v<=ymax;v+=(o.step||Math.max(1,Math.round(ymax/4))))g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${p.l-6}" y="${y(v)+4}" font-size="12" text-anchor="end" fill="var(--muted)">${v}</text>`;
+  const step=Math.ceil(pts.length/6);
+  pts.forEach((d,i)=>{if(i%step===0)g+=`<text x="${x(i)}" y="${Hh-8}" font-size="12" text-anchor="middle" fill="var(--muted)">${fmtD(d.k)}</text>`});
+  const path=a=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('');
+  g+=`<path d="${path(pts.map(d=>d.v))}" fill="none" stroke="var(--series-1)" stroke-opacity=".4" stroke-width="1.5"/>`;
+  g+=`<path d="${path(roll)}" fill="none" stroke="var(--series-1)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  g+=`<line id="xh" y1="${p.t}" y2="${Hh-p.b}" stroke="var(--ink2)" stroke-dasharray="3 3" opacity="0"/>`;
+  g+=`<rect x="${p.l}" y="${p.t}" width="${W-p.l-p.r}" height="${Hh-p.t-p.b}" fill="transparent" id="hov"/>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Daily symptom score trend">${g}</svg>`;
+  const svg=el.querySelector('svg'),xh=svg.querySelector('#xh');
+  svg.querySelector('#hov').addEventListener('mousemove',e=>{
+    const r=svg.getBoundingClientRect(),sx=(e.clientX-r.left)*W/r.width;
+    const i=Math.max(0,Math.min(pts.length-1,Math.round((sx-p.l)/((W-p.l-p.r)/(pts.length-1)))));
+    xh.setAttribute('x1',x(i));xh.setAttribute('x2',x(i));xh.setAttribute('opacity',1);
+    showTip(e,`<b>${fmtD(pts[i].k)}</b><br>${o.n1||'Daily mean'}: ${pts[i].v.toFixed(o.dp??2)}<br>${o.n2||'7-day mean'}: ${roll[i].toFixed(o.dp??2)}`);
+  });
+  svg.querySelector('#hov').addEventListener('mouseleave',()=>{xh.setAttribute('opacity',0);hideTip()});
+}
+function barChart(el,labels,vals,opts={}){
+  const W=520,Hh=opts.h||190,p={l:30,r:10,t:16,b:opts.bLab||28};
+  const ymax=opts.ymax||Math.max(1,...vals.map(v=>isNaN(v)?0:v));
+  const bw=(W-p.l-p.r)/labels.length, y=v=>p.t+(1-v/ymax)*(Hh-p.t-p.b);
+  let g=`<line x1="${p.l}" x2="${W-p.r}" y1="${Hh-p.b}" y2="${Hh-p.b}" stroke="var(--line)"/>`;
+  vals.forEach((v,i)=>{
+    const bx=p.l+i*bw+bw*0.18,w=bw*0.64,top=isNaN(v)?Hh-p.b:y(v),h=Hh-p.b-top;
+    const col=(opts.colors&&opts.colors[i])||'var(--series-1)';
+    if(h>0)g+=`<path d="M${bx},${Hh-p.b}V${top+4}q0,-4 4,-4h${w-8}q4,0 4,4V${Hh-p.b}Z" fill="${col}"/>`;
+    g+=`<text x="${bx+w/2}" y="${top-5}" font-size="11" text-anchor="middle" fill="var(--ink2)">${isNaN(v)?'–':(opts.fmt?opts.fmt(v):v)}</text>`;
+    g+=`<text x="${bx+w/2}" y="${Hh-p.b+15}" font-size="11" text-anchor="middle" fill="var(--ink2)">${labels[i]}</text>`;
+    if(opts.sub)g+=`<text x="${bx+w/2}" y="${Hh-p.b+28}" font-size="9.5" text-anchor="middle" fill="var(--muted)">${opts.sub[i]}</text>`;
+    g+=`<rect x="${p.l+i*bw}" y="${p.t}" width="${bw}" height="${Hh-p.t-p.b}" fill="transparent" data-i="${i}"/>`;
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img">${g}</svg>`;
+  if(opts.tip)el.querySelectorAll('rect[data-i]').forEach(r=>{r.addEventListener('mousemove',e=>showTip(e,opts.tip(+r.dataset.i)));r.addEventListener('mouseleave',hideTip)});
+}
+function scatter(el,xs,ys){
+  const W=520,Hh=200,p={l:30,r:10,t:10,b:28};
+  if(xs.length<3){el.innerHTML='<p class="muted small">Not enough data.</p>';return}
+  const xm=Math.max(...xs,1),ym=9;
+  const x=v=>p.l+v/xm*(W-p.l-p.r), y=v=>p.t+(1-v/ym)*(Hh-p.t-p.b);
+  let g='';for(let v=0;v<=9;v+=3)g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${p.l-6}" y="${y(v)+4}" font-size="12" text-anchor="end" fill="var(--muted)">${v}</text>`;
+  for(let v=0;v<=xm;v+=Math.max(1,Math.round(xm/6)))g+=`<text x="${x(v)}" y="${Hh-10}" font-size="12" text-anchor="middle" fill="var(--muted)">${v}</text>`;
+  const R=rng(3);
+  xs.forEach((v,i)=>{g+=`<circle cx="${x(v)+(R()-.5)*6}" cy="${y(ys[i])+(R()-.5)*6}" r="4" fill="var(--series-1)" fill-opacity=".45" stroke="var(--surface)" stroke-width="1"/>`});
+  // least squares
+  const mx=mean(xs),my=mean(ys);let n=0,d=0;xs.forEach((v,i)=>{n+=(v-mx)*(ys[i]-my);d+=(v-mx)**2});
+  if(d){const b=n/d,a=my-b*mx;g+=`<line x1="${x(0)}" y1="${y(a)}" x2="${x(xm)}" y2="${y(a+b*xm)}" stroke="var(--series-2)" stroke-width="2"/>`}
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="FODMAP load versus symptom score">${g}</svg><div class="legend"><span><i style="background:var(--series-1)"></i>Symptom entry</span><span><i style="background:var(--series-2)"></i>Linear fit</span></div>`;
+}
+
+/* ---------------- Render ---------------- */
+function redFlagRecent(){const cut=Date.now()-30*D;return S.syms.filter(s=>s.t>=cut&&s.flags&&s.flags.length)}
+function renderDashboard(){
+  const has=S.syms.length||S.meals.length||S.bowel.length;
+  document.getElementById('empty').style.display=has?'none':'block';
+  const rf=redFlagRecent();
+  document.getElementById('redflag').innerHTML=rf.length?`<div class="banner crit"><b>⚠ Red-flag symptom reported</b> (${[...new Set(rf.flatMap(s=>s.flags))].map(f=>FLAGS.find(x=>x[0]===f)[1]).join(', ')}). Please consult a doctor. These symptoms need medical evaluation, and AyurGut has turned off wellness suggestions until no red flags appear for 30 days.</div>`:'';
+  const ds=dailyScores(), last=ds.slice(-7), prev=ds.slice(-14,-7);
+  const l7=mean(last.map(d=>d.v)), p7=mean(prev.map(d=>d.v));
+  const br=S.bowel.filter(b=>b.t>=Date.now()-7*D), norm=br.filter(b=>b.b>=3&&b.b<=4).length;
+  const wk=Object.keys(S.water).sort().slice(-7), wat=mean(wk.map(k=>S.water[k]));
+  const dom=S.prakriti?DOSHA[S.prakriti.indexOf(Math.max(...S.prakriti))]:null;
+  const delta=isNaN(p7)||isNaN(l7)?'':(l7<p7?`▼ ${(p7-l7).toFixed(1)} vs previous 7 days`:`▲ ${(l7-p7).toFixed(1)} vs previous 7 days`);
+  document.getElementById('tiles').innerHTML=[
+    ['Symptom score (7-day)',isNaN(l7)?'–':l7.toFixed(1)+'<span class="small muted"> / 9</span>',delta||'lower is better'],
+    ['Typical stools (7-day)',br.length?Math.round(100*norm/br.length)+'%':'–',`Bristol type 3–4, ${br.length} entries`],
+    ['Water (7-day avg)',isNaN(wat)?'–':(wat/1000).toFixed(2)+' L','per day'],
+    ['Prakriti tendency',dom||'–',dom?S.prakriti.map((v,i)=>DOSHA[i][0]+' '+v+'%').join(' · '):'take the questionnaire'],
+  ].map(t=>`<div class="card tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
+  lineChart(document.getElementById('ch-trend'),ds.slice(-28));
+  const bc=[1,2,3,4,5,6,7].map(n=>S.bowel.filter(b=>b.b===n).length);
+  barChart(document.getElementById('ch-bristol'),['1','2','3','4','5','6','7'],bc,{colors:bc.map((_,i)=>i===2||i===3?'var(--series-1)':'#9ec2ec'),tip:i=>`<b>Type ${i+1}</b>: ${BRISTOL[i]}<br>${bc[i]} entries`});
+  // weekly
+  const weeks={};ds.forEach(d=>{const dt=new Date(d.k+'T00:00');const mon=new Date(dt);mon.setDate(dt.getDate()-((dt.getDay()+6)%7));const k=dayKey(mon);(weeks[k]=weeks[k]||[]).push(d.v)});
+  const wks=Object.keys(weeks).sort().slice(-5);
+  document.getElementById('weekly').innerHTML=wks.length?`<table><tr><th>Week of</th><th class="num">Days</th><th class="num">Mean score</th><th class="num">Worst day</th></tr>${wks.map(k=>`<tr><td>${fmtD(k)}</td><td class="num">${weeks[k].length}</td><td class="num">${mean(weeks[k]).toFixed(2)}</td><td class="num">${Math.max(...weeks[k]).toFixed(1)}</td></tr>`).join('')}</table>`:'<p class="muted small">No symptom data yet.</p>';
+  // suggestions
+  const sg=document.getElementById('sugg');
+  if(rf.length){sg.innerHTML='<p class="small" style="color:var(--crit)">Suggestions paused because of a red-flag symptom. Please see a doctor.</p>';return}
+  let h='';
+  const A=S.syms.length?associations():null, top=A?A.rows.filter(r=>r.ok&&r.diff>0.5&&r.p<0.05):[];
+  h+='<div class="small ink2"><b>From your data</b></div><ul class="tips small">';
+  if(top.length)top.slice(0,2).forEach(r=>h+=`<li>Symptoms run higher after <b>${TAGS[r.tag].toLowerCase()}</b> (+${r.diff.toFixed(1)} points, p ${r.p<0.001?'< 0.001':'= '+r.p.toFixed(3)}). Treat this as a hypothesis and test it with an <a href="#trial">elimination trial</a>.</li>`);
+  else h+='<li>No food group stands out yet. Keep logging; patterns need at least 2–3 weeks of data.</li>';
+  if(!isNaN(wat)&&wat<2000)h+='<li>Average water intake falls below 2 L/day. Low fluid intake can contribute to harder stools.</li>';
+  if(br.length&&br.filter(b=>b.b<=2).length/br.length>0.3)h+='<li>Many hard stools (types 1–2) this week. Fibre (vegetables, fruit, whole grains, legumes) and fluids usually help.</li>';
+  h+='</ul>';
+  if(dom){h+=`<div class="small ink2" style="margin-top:10px"><b>Traditional Ayurvedic guidance for ${dom} tendency</b> <span class="muted">(wellness information, not evidence-based treatment)</span></div><ul class="tips small">${DTIPS[dom].map(t=>`<li>${t}</li>`).join('')}</ul>`}
+  else h+='<p class="small muted">Complete the <a href="#prakriti">Prakriti questionnaire</a> to see traditional Ayurvedic guidance.</p>';
+  sg.innerHTML=h;
+}
+let selFoods=new Set(), bristolSel=4;
+function renderFoodChips(){
+  const q=(document.getElementById('foodQ').value||'').toLowerCase();
+  document.getElementById('foodChips').innerHTML=FOODS.filter(f=>f.n.toLowerCase().includes(q)).map(f=>`<span class="chip ${selFoods.has(f.id)?'on':''}" onclick="toggleFood('${f.id}')">${f.n}<span class="f">${FODL[f.fod]}</span></span>`).join('');
+}
+function toggleFood(id){selFoods.has(id)?selFoods.delete(id):selFoods.add(id);renderFoodChips()}
+function flash(id,msg){const e=document.getElementById(id);e.textContent=msg;setTimeout(()=>e.textContent='',2500)}
+function addMeal(){
+  if(!selFoods.size)return flash('mealMsg','Pick at least one food.');
+  S.meals.push({t:new Date(document.getElementById('mealT').value).getTime(),foods:[...selFoods]});selFoods.clear();save();renderFoodChips();renderRecent();flash('mealMsg','Saved.');
+}
+function addSym(){
+  const s={t:new Date(document.getElementById('symT').value).getTime(),flags:FLAGS.filter(f=>document.getElementById('fl-'+f[0]).checked).map(f=>f[0])};
+  SYMS.forEach(([k])=>s[k]=+document.getElementById('sl-'+k).value);
+  S.syms.push(s);save();renderRecent();
+  FLAGS.forEach(f=>document.getElementById('fl-'+f[0]).checked=false);
+  flash('symMsg',s.flags.length?'Saved. Red flag noted: please consult a doctor.':'Saved.');
+}
+function addBowel(){S.bowel.push({t:new Date(document.getElementById('bowT').value).getTime(),b:bristolSel});save();renderRecent();flash('bowMsg','Saved.')}
+function addWater(ml){const k=document.getElementById('watD').value;S.water[k]=(S.water[k]||0)+ml;save();renderWater();renderRecent()}
+function renderWater(){const k=document.getElementById('watD').value;document.getElementById('watToday').textContent=`Logged for ${fmtD(k)}: ${((S.water[k]||0)/1000).toFixed(2)} L`}
+function del(kind,t){S[kind]=S[kind].filter(x=>x.t!==t);save();renderRecent()}
+function renderRecent(){
+  const all=[...S.meals.map(m=>({t:m.t,k:'meals',txt:'🍽 '+m.foods.map(id=>FMAP[id]?FMAP[id].n:id).join(', ')})),
+    ...S.syms.map(s=>({t:s.t,k:'syms',txt:`🩺 Bloating ${s.bloat}, pain ${s.pain}, gas ${s.gas}${s.flags&&s.flags.length?' · ⚠ red flag':''}`})),
+    ...S.bowel.map(b=>({t:b.t,k:'bowel',txt:`🚽 Bristol type ${b.b}`}))].sort((a,b)=>b.t-a.t).slice(0,40);
+  document.getElementById('recent').innerHTML=all.length?all.map(e=>`<div class="it"><span><span class="muted">${fmtT(e.t)}</span> · ${e.txt}</span><button class="ghost" onclick="del('${e.k}',${e.t})">Delete</button></div>`).join(''):'<p class="muted">Nothing logged yet.</p>';
+}
+function renderLogForm(){
+  ['mealT','symT','bowT'].forEach(id=>{const e=document.getElementById(id);if(!e.value)e.value=nowLocal()});
+  const w=document.getElementById('watD');if(!w.value)w.value=nowLocal().slice(0,10);
+  document.getElementById('sliders').innerHTML=SYMS.map(([k,n])=>`<div class="slider"><label>${n}</label><input type="range" min="0" max="3" value="0" id="sl-${k}" oninput="document.getElementById('sv-${k}').textContent=this.value"><b id="sv-${k}">0</b></div>`).join('')+'<div class="small muted">0 none · 1 mild · 2 moderate · 3 severe</div>';
+  document.getElementById('flags').innerHTML=FLAGS.map(([k,n])=>`<label style="display:block;margin:3px 0;color:var(--ink)"><input type="checkbox" id="fl-${k}"> ${n}</label>`).join('');
+  renderBristol();renderFoodChips();renderWater();renderRecent();
+}
+function renderBristol(){document.getElementById('bristolPick').innerHTML=BRISTOL.map((d,i)=>`<div class="${bristolSel===i+1?'on':''}" onclick="bristolSel=${i+1};renderBristol()"><b>${i+1}</b>${d}</div>`).join('')}
+
+function renderQuiz(){
+  document.getElementById('quiz').innerHTML=QUIZ.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b><div class="opts">${q[1].map((o,j)=>`<div class="${S.answers[i]===j?'on':''}" onclick="S.answers[${i}]=${j};save();renderQuiz()">${o}</div>`).join('')}</div></div>`).join('');
+  renderPres();
+}
+function scoreQuiz(){
+  const a=Object.values(S.answers);if(a.length<QUIZ.length)return flash('quizMsg',`Answer all ${QUIZ.length} questions (${a.length} done).`);
+  const c=[0,0,0];a.forEach(j=>c[j]++);let pct=c.map(v=>Math.round(100*v/a.length));pct[0]+=100-pct.reduce((x,y)=>x+y,0);
+  S.prakriti=pct;save();renderPres();
+}
+function renderPres(){
+  const el=document.getElementById('pres');
+  if(!S.prakriti){el.innerHTML='<p class="muted small">Answer all questions, then click <b>See my result</b>.</p>';return}
+  const p=S.prakriti,mx=Math.max(...p),dom=DOSHA.filter((d,i)=>p[i]===mx).join('–');
+  el.innerHTML=`<p>Dominant tendency: <b style="font-family:Fraunces,serif;font-size:1.3rem">${dom}</b></p>`+
+   p.map((v,i)=>`<div class="dbar"><span>${DOSHA[i]}</span><div class="track"><div class="bar" style="width:${v}%;background:${DCOL[i]}"></div></div><b class="small">${v}%</b></div>`).join('')+
+   `<p class="small ink2" style="margin-top:12px"><b>What the doshas describe (traditional view):</b> Vata – movement, dryness, variability. Pitta – heat, metabolism, intensity. Kapha – structure, stability, heaviness.</p>
+   <p class="small muted">Shares count your answers in each category. The questionnaire has not been tested for reliability, so retaking it on a different day may give a different result.</p>`;
+}
+function renderInsights(){
+  const el=document.getElementById('assoc');
+  if(!S.syms.length){el.innerHTML='<p class="muted">No symptom data yet. Log entries or load demo data from the Dashboard.</p>';document.getElementById('ch-fod').innerHTML='';document.getElementById('fodStat').textContent='';return}
+  const A=associations();
+  el.innerHTML=`<p class="small ink2">${A.n} symptom entries analysed · ${A.tested} food groups tested · Bonferroni threshold p &lt; ${(0.05/A.tested).toFixed(4)}</p>
+  <table><tr><th>Food group</th><th class="num">Entries after eating</th><th class="num">Score after eating</th><th class="num">Score otherwise</th><th class="num">Difference</th><th class="num">p</th><th>Verdict</th></tr>
+  ${A.rows.map(r=>`<tr><td>${TAGS[r.tag]}</td><td class="num">${r.ne} / ${r.ne+r.nu}</td><td class="num">${isNaN(r.me)?'–':r.me.toFixed(2)}</td><td class="num">${isNaN(r.mu)?'–':r.mu.toFixed(2)}</td><td class="num">${r.ok?(r.diff>0?'+':'')+r.diff.toFixed(2):'–'}</td><td class="num">${r.ok?fmtP(r.p):'–'}</td><td>${!r.ok?'<span class="pill low">Too little data</span>':r.bonf&&r.diff>0?'<span class="pill sig">Strong association</span>':r.p<0.05&&r.diff>0?'<span class="pill ns">Weak: may be chance</span>':'<span class="pill ns">No clear link</span>'}</td></tr>`).join('')}</table>`;
+  const ss=S.syms.filter(s=>S.meals.some(m=>m.t<=s.t-6*H&&m.t>=s.t-24*H));
+  const xs=ss.map(fodLoad),ys=ss.map(score);
+  scatter(document.getElementById('ch-fod'),xs,ys);
+  const r=pearson(xs,ys);
+  document.getElementById('fodStat').textContent=isNaN(r)?'':`Pearson r = ${r.toFixed(2)} (n = ${xs.length}). Dairy foods also carry FODMAP points, so this overlaps with the dairy result.`;
+}
+function setTrialDefaults(force){
+  const sel=document.getElementById('trTag');
+  if(!sel.options.length)sel.innerHTML=Object.entries(TAGS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  const ids=['trB1','trB2','trE1','trE2','trR1','trR2'];
+  if(!force&&document.getElementById('trB1').value)return;
+  let base;
+  if(S.demo){base=S.demo.start;const ph=S.demo.phases.flat();ids.forEach((id,i)=>document.getElementById(id).value=dayKey(base+ph[i]*D));sel.value='dairy'}
+  else{const t=new Date();t.setHours(0,0,0,0);base=t.getTime()-20*D;[0,6,7,13,14,20].forEach((o,i)=>document.getElementById(ids[i]).value=dayKey(base+o*D))}
+}
+function runTrial(){
+  const g=id=>document.getElementById(id).value, tag=g('trTag');
+  const ds=dailyScores(), inR=(k,a,b)=>k>=a&&k<=b;
+  const ph=[['Baseline',g('trB1'),g('trB2')],['Elimination',g('trE1'),g('trE2')],['Reintroduction',g('trR1'),g('trR2')]].map(([n,a,b])=>({n,a,b,v:ds.filter(d=>inR(d.k,a,b)).map(d=>d.v)}));
+  const means=ph.map(p=>mean(p.v));
+  barChart(document.getElementById('ch-trial'),ph.map(p=>p.n),means,{ymax:Math.max(3,...means.filter(v=>!isNaN(v)))*1.15,fmt:v=>v.toFixed(2),colors:['var(--series-1)','var(--series-2)','var(--series-1)'],sub:ph.map(p=>p.v.length+' days'),bLab:36,tip:i=>`<b>${ph[i].n}</b><br>${ph[i].v.length} days · mean ${isNaN(means[i])?'–':means[i].toFixed(2)}`});
+  const out=document.getElementById('trialRes');
+  if(ph.some(p=>p.v.length<3)){out.innerHTML='<p>Each phase needs at least 3 days of symptom data (7 recommended).</p>';return}
+  const t1=permTest(ph[0].v,ph[1].v,5000,rng(11)), t2=permTest(ph[2].v,ph[1].v,5000,rng(13));
+  const comp=S.meals.filter(m=>{const k=dayKey(m.t);return inR(k,ph[1].a,ph[1].b)&&m.foods.some(id=>FMAP[id]&&FMAP[id].tags.includes(tag))}).length;
+  const drop=t1.diff>0&&t1.p<0.05, rise=t2.diff>0&&t2.p<0.05;
+  const verdict=drop&&rise?`<span class="pill sig">Consistent with ${TAGS[tag].toLowerCase()} sensitivity</span>`:drop?'<span class="pill ns">Improved, but no clear return on reintroduction</span>':'<span class="pill ns">No clear effect</span>';
+  out.innerHTML=`<p>${verdict}</p><table>
+   <tr><td>Baseline → elimination</td><td class="num">${t1.diff>0?'−':'+'}${Math.abs(t1.diff).toFixed(2)}</td><td class="num">p ${t1.p<0.001?'< 0.001':'= '+t1.p.toFixed(3)}</td></tr>
+   <tr><td>Elimination → reintroduction</td><td class="num">${t2.diff>0?'+':'−'}${Math.abs(t2.diff).toFixed(2)}</td><td class="num">p ${t2.p<0.001?'< 0.001':'= '+t2.p.toFixed(3)}</td></tr>
+   <tr><td>Compliance: meals with ${TAGS[tag].toLowerCase()} during elimination</td><td class="num" colspan="2">${comp}${comp?' ⚠':' ✓'}</td></tr></table>
+   <p class="small muted" style="margin-top:10px">Permutation tests (5,000 shuffles) on daily mean scores. A positive result supports, but does not prove, a sensitivity: an unblinded trial is open to expectation effects. Only a doctor can diagnose conditions such as lactose intolerance (e.g. with a breath test).</p>`;
+}
+
+/* ---------------- Data controls ---------------- */
+function exportData(){const b=document.getElementById('exportBox');b.style.display='block';document.getElementById('exportTa').value=JSON.stringify(S,null,1)}
+function copyExport(){const v=document.getElementById('exportTa').value;navigator.clipboard.writeText(v).then(()=>flash('copyMsg','Copied.'),()=>{document.getElementById('exportTa').select();flash('copyMsg','Select-all done; press Ctrl/Cmd+C.')})}
+let clearArmed=false;
+function clearAll(){
+  const b=event.target;
+  if(!clearArmed){clearArmed=true;b.textContent='Click again to confirm';setTimeout(()=>{clearArmed=false;b.textContent='Clear all data'},3000);return}
+  S={meals:[],syms:[],bowel:[],water:{},prakriti:null,answers:{},checkins:{}};save();clearArmed=false;b.textContent='Clear all data';render();
+}
+
+/* ---------------- Routing ---------------- */
+const VIEWS=['report','dashboard','log','prakriti','insights','trial','about'];
+function render(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'report';
+  VIEWS.forEach(x=>document.getElementById('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  hideTip();
+  if(v==='dashboard')renderDashboard();
+  if(v==='log')renderLogForm();
+  if(v==='prakriti')renderQuiz();
+  if(v==='insights')renderInsights();
+  if(v==='report')renderReport();
+  if(v==='trial'){setTrialDefaults(false);if(S.syms.length)runTrial()}
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',render);
+load();S.checkins=S.checkins||{};
+</script>
+<script>
+/* ================= Check-in chatbot + gut report ================= */
+FLAGS.push(['black','Black or tarry stool'],['pale','Pale or clay-coloured stool'],['urinered','Red or pink urine']);
+const ALIASES={"rice":["rice","chawal","annam","plain rice","white rice","sadam"],"brown_rice":["brown rice"],"jeera_rice":["jeera rice"],"curd_rice":["curd rice","thayir sadam","daddojanam","perugu annam"],"lemon_rice":["lemon rice","chitranna","nimmakaya pulihora"],"pulihora":["pulihora","puliyogare","tamarind rice","puliyodharai"],"tomato_rice":["tomato rice"],"veg_pulao":["pulao","pulav","veg pulao"],"fried_rice":["fried rice","veg fried rice","chicken fried rice","egg fried rice"],"khichdi":["khichdi","khichri"],"pongal":["pongal","ven pongal","khara pongal"],"roti":["roti","chapati","chapathi","phulka","fulka"],"paratha":["paratha","parotta","porotta","lachha paratha"],"aloo_paratha":["aloo paratha","aloo parantha"],"gobi_paratha":["gobi paratha"],"paneer_paratha":["paneer paratha"],"thepla":["thepla","methi thepla"],"poori":["poori","puri","aloo puri","puri bhaji","poori bhaji"],"bhatura":["chole bhature","bhature","bhatura"],"naan":["naan","butter naan","garlic naan","kulcha","amritsari kulcha"],"rumali":["rumali roti","rumali"],"jowar_roti":["jowar roti","bajra roti","bhakri","jonna rotte","sajje rotte"],"makki_roti":["makki ki roti","makki roti"],"ragi_mudde":["ragi mudde","ragi sangati","ragi ball","ragi"],"akki_roti":["akki roti","rice roti","pathiri"],"white_bread":["bread","white bread","toast","bread toast","pav"],"brown_bread":["brown bread","whole wheat bread","multigrain bread"],"bread_omelette":["bread omelette","bread omlet"],"bread_butter":["bread butter","bread jam","bread and butter","bread and jam"],"pasta":["pasta","white sauce pasta","red sauce pasta","macaroni"],"noodles":["noodles","maggi","instant noodles","yippee","ramen"],"hakka_noodles":["hakka noodles","chowmein","chow mein","schezwan noodles"],"oats":["oats","porridge","oatmeal"],"cornflakes":["cornflakes","corn flakes","chocos","cereal"],"muesli":["muesli","granola"],"idli":["idli","idly"],"rava_idli":["rava idli"],"dosa":["dosa","dosai","plain dosa","dose"],"masala_dosa":["masala dosa","masala dose"],"rava_dosa":["rava dosa"],"set_dosa":["set dosa","sponge dosa"],"uttapam":["uttapam","uthappam","oothappam"],"pesarattu":["pesarattu","moong dosa","green gram dosa"],"ragi_dosa":["ragi dosa"],"neer_dosa":["neer dosa"],"appam":["appam","palappam"],"idiyappam":["idiyappam","string hoppers","sevai"],"puttu":["puttu","puttu kadala"],"upma":["upma","uppittu","rava upma"],"poha":["poha","aval","atukulu","pohe","kanda poha"],"sabudana_khichdi":["sabudana khichdi","sabudana"],"medu_vada":["medu vada","uddina vada","garelu","vada","vadai"],"sambar_vada":["sambar vada"],"dhokla":["dhokla","khaman","khaman dhokla"],"khandvi":["khandvi"],"handvo":["handvo"],"besan_chilla":["chilla","cheela","besan chilla","moong dal chilla"],"misal_pav":["misal pav","misal","usal"],"vada_pav":["vada pav","wada pav"],"pav_bhaji":["pav bhaji"],"dabeli":["dabeli"],"kachori":["kachori","khasta kachori","pyaz kachori"],"khakhra":["khakhra"],"fafda":["fafda"],"dal":["dal","daal","toor dal","arhar dal","pappu","tuvar dal"],"dal_tadka":["dal tadka","dal fry","tadka dal"],"moong_dal":["moong dal","green gram dal","pesara pappu","mung dal"],"masoor_dal":["masoor dal","red lentil"],"chana_dal":["chana dal"],"dal_makhani":["dal makhani","maa ki dal"],"rajma":["rajma","rajma chawal","kidney beans"],"chole":["chole","chana masala","chickpea curry","chhole","chana"],"kala_chana":["kala chana","black chana","sundal","guggillu"],"lobia":["lobia","black eyed peas","alasanda"],"sambar":["sambar","sambhar","drumstick sambar"],"rasam":["rasam","charu","saaru","pepper rasam"],"kadhi":["kadhi","kadhi pakora","majjiga pulusu","mor kuzhambu"],"sprouts":["sprouts","sprouts salad","moong sprouts"],"vegcurry":["veg curry","vegetable curry","mixed veg","mix veg","sabzi","sabji","curry","koora"],"aloo_sabzi":["aloo sabzi","aloo","potato curry","potato fry","aloo fry","alu"],"aloo_gobi":["aloo gobi","gobi","cauliflower"],"aloo_matar":["aloo matar","matar","peas curry"],"bhindi":["bhindi","bhindi fry","okra","bendakaya","lady finger","ladies finger"],"baingan":["baingan bharta","baingan","brinjal","vankaya","gutti vankaya","eggplant"],"palak":["palak","spinach","palak sabzi","palakura"],"saag":["sarson ka saag","saag"],"cabbage":["cabbage","poriyal","thoran","beans poriyal","beans fry","cabbage fry"],"lauki":["lauki","bottle gourd","sorakaya","dudhi","ghiya","tinda"],"karela":["karela","bitter gourd","kakarakaya"],"avial":["avial","aviyal"],"kootu":["kootu"],"mushroom":["mushroom","mushroom masala","mushroom curry"],"dum_aloo":["dum aloo"],"malai_kofta":["malai kofta","kofta"],"undhiyu":["undhiyu"],"salad":["salad","cucumber","carrot","kachumber","green salad"],"paneer":["paneer","paneer curry","matar paneer","kadai paneer"],"palak_paneer":["palak paneer"],"paneer_butter":["paneer butter masala","shahi paneer","paneer makhani","butter paneer"],"paneer_tikka":["paneer tikka","paneer 65"],"raita":["raita","boondi raita"],"curd":["curd","dahi","yogurt","yoghurt","perugu","thayir","mosaru"],"ghee":["ghee","butter","makhan"],"cheese":["cheese","cheese slice"],"chicken":["chicken","chicken curry","kodi koora","chicken masala"],"butter_chicken":["butter chicken","murgh makhani","chicken tikka masala"],"tandoori":["tandoori chicken","tandoori","chicken tikka","tikka"],"chicken65":["chicken 65","chilli chicken","chicken lollipop","dragon chicken","chicken manchurian"],"fried_chicken":["fried chicken","kfc","chicken nuggets","chicken popcorn"],"grilled_chicken":["grilled chicken","boiled chicken","chicken breast"],"mutton":["mutton","mutton curry","lamb curry","gosht","rogan josh"],"keema":["keema","kheema","keema pav"],"fish_curry":["fish curry","chepala pulusu","meen curry","machli"],"fish_fry":["fish fry","fried fish","fish"],"prawn":["prawn","prawns","prawn curry","shrimp","royyalu","jhinga"],"egg":["egg","eggs","boiled egg","boiled eggs"],"omelette":["omelette","omelet","omlet","egg bhurji","anda bhurji","scrambled eggs"],"egg_curry":["egg curry","anda curry","guddu koora"],"biryani":["biryani","biriyani","chicken biryani","dum biryani"],"mutton_biryani":["mutton biryani"],"veg_biryani":["veg biryani","vegetable biryani"],"egg_biryani":["egg biryani"],"haleem":["haleem","harees","mutton haleem","chicken haleem"],"nihari":["nihari","paya","paya soup"],"kebab":["kebab","kabab","seekh kebab","shami kebab","galouti"],"shawarma":["shawarma","kathi roll","frankie","chicken roll","egg roll","wrap"],"momos":["momos","momo","dumplings","veg momos","chicken momos"],"samosa":["samosa"],"pakora":["pakora","pakoda","bajji","bhajji","bhaji","onion pakoda","punugulu"],"mirchi_bajji":["mirchi bajji","mirchi bhaji","mirapakaya bajji"],"bonda":["bonda","aloo bonda","mysore bonda","batata vada"],"sabudana_vada":["sabudana vada"],"aloo_tikki":["aloo tikki","tikki","ragda pattice"],"pani_puri":["pani puri","panipuri","golgappa","gol gappa","puchka"],"bhel":["bhel","bhel puri","churmuri","jhal muri","mirchi mandakki"],"sev_puri":["sev puri","dahi puri","papdi chaat","chaat","dahi bhalla","dahi vada"],"manchurian":["manchurian","gobi manchurian","veg manchurian","gobi 65"],"spring_roll":["spring roll","spring rolls"],"puff":["puff","veg puff","egg puff","curry puff"],"burger":["burger","veg burger","chicken burger","mcaloo tikki"],"pizza":["pizza"],"fries":["french fries","fries","finger chips"],"sandwich":["sandwich","grilled sandwich","veg sandwich","club sandwich"],"chips":["chips","lays","potato chips","wafers","crisps"],"kurkure":["kurkure","cheetos","bingo","puffs"],"namkeen":["namkeen","mixture","bhujia","aloo bhujia","sev","chivda","chakna"],"murukku":["murukku","chakli","chegodilu","janthikalu","kodubale"],"banana_chips":["banana chips"],"papad":["papad","papadum","appadam","appalam"],"biscuits":["biscuit","biscuits","osmania biscuits","osmania","cookies","parle g","marie","good day","bourbon","oreo","rusk"],"cake":["cake","pastry","muffin","brownie","donut","doughnut"],"chocolate":["chocolate","dairy milk","kitkat","5 star","munch"],"popcorn":["popcorn"],"makhana":["makhana","fox nuts","phool makhana"],"roasted_chana":["roasted chana","bhuna chana","putnalu","pottukadalai"],"peanuts":["peanuts","groundnuts","palli","moongphali","shengdana"],"almonds":["almonds","badam"],"cashews":["cashews","cashew","kaju"],"walnuts":["walnuts","akhrot"],"raisins":["raisins","kishmish","dry fruits","anjeer","dried figs"],"dates":["dates","khajoor","kharjura"],"peanut_butter":["peanut butter"],"gulab_jamun":["gulab jamun","jamun","kala jamun"],"jalebi":["jalebi","jilebi","imarti","jangiri"],"rasgulla":["rasgulla","rasagulla","rasmalai","ras malai","cham cham"],"kheer":["kheer","payasam","payasa","semiya payasam","phirni","seviyan"],"gajar_halwa":["gajar halwa","gajar ka halwa","carrot halwa"],"sooji_halwa":["halwa","sooji halwa","sheera","kesari","rava kesari"],"laddu":["laddu","ladoo","boondi laddu","besan laddu","motichoor"],"mysore_pak":["mysore pak","mithai"],"kaju_katli":["kaju katli","kaju barfi"],"barfi":["barfi","burfi","peda","kalakand","milk cake","sandesh"],"double_ka_meetha":["double ka meetha","shahi tukda"],"qubani":["qubani ka meetha","qubani"],"shrikhand":["shrikhand","amrakhand"],"puran_poli":["puran poli","bobbatlu","holige","obbattu"],"modak":["modak","kozhukattai","kudumulu"],"ariselu":["ariselu","adhirasam","anarsa"],"ice_cream":["ice cream","icecream","kulfi","sundae"],"falooda":["falooda"],"banana":["banana","arati pandu","kela"],"apple":["apple","seb"],"papaya":["papaya","boppayi","papita"],"mango":["mango","aam","mamidi"],"orange":["orange","oranges","santra","mosambi","sweet lime","kinnow"],"grapes":["grapes","angoor"],"watermelon":["watermelon","tarbooz","puchakaya"],"muskmelon":["muskmelon","kharbuja","cantaloupe"],"pomegranate":["pomegranate","anar","danimma"],"guava":["guava","amrood","jama pandu"],"pineapple":["pineapple","ananas"],"chikoo":["chikoo","chiku","sapota"],"pear":["pear","nashpati"],"custard_apple":["custard apple","sitaphal","seethaphal"],"jackfruit":["jackfruit","kathal","panasa"],"lychee":["lychee","litchi"],"berries":["strawberry","strawberries","berries","blueberries"],"kiwi":["kiwi"],"jamun_fruit":["jamun fruit","neredu","java plum"],"coconut":["coconut","nariyal","kobbari","tender coconut malai"],"fruit_salad":["fruit salad","fruit bowl","fruits","cut fruits","fruit"],"chai":["chai","tea","masala chai","adrak chai","milk tea","irani chai","cutting chai"],"black_tea":["black tea","lemon tea","sulaimani"],"green_tea":["green tea"],"herbal_tea":["ginger tea","herbal tea","kadha","kashayam","tulsi tea","jeera water","ajwain water","saunf water"],"coffee":["black coffee","americano","espresso"],"filter_coffee":["coffee","filter coffee","milk coffee","cappuccino","latte","nescafe"],"cold_coffee":["cold coffee","frappe","iced coffee"],"milk":["milk","glass of milk","doodh","paalu"],"haldi_milk":["haldi doodh","turmeric milk","golden milk","badam milk","kesar milk"],"malt_drink":["horlicks","bournvita","boost","complan","milo"],"lassi":["lassi","sweet lassi","mango lassi"],"buttermilk":["buttermilk","chaas","majjiga","mor","chhachh"],"milkshake":["milkshake","shake","mango shake","banana shake","chocolate shake","oreo shake"],"thandai":["thandai"],"protein_shake":["protein shake","whey","protein"],"nimbu_pani":["nimbu pani","lemonade","lemon water","shikanji","lemon juice"],"coconut_water":["coconut water","tender coconut","elaneer","kobbari neellu"],"sugarcane":["sugarcane juice","ganne ka ras","cheruku rasam"],"fresh_juice":["juice","fresh juice","orange juice","mosambi juice","watermelon juice","pineapple juice"],"packaged_juice":["frooti","maaza","slice","real juice","tropicana","packaged juice","appy"],"soft_drink":["soft drink","cola","coke","pepsi","thums up","sprite","7up","fanta","limca","mountain dew","cold drink","cold drinks","soda"],"energy_drink":["energy drink","red bull","monster","sting"],"jaljeera":["jaljeera","aam panna"],"rooh_afza":["rooh afza","sherbet","sharbat","rose milk"],"ors":["ors","electral","electrolyte","glucon d","gatorade"],"beer":["beer"],"spirits":["whisky","whiskey","rum","vodka","gin","alcohol"],"wine":["wine"],"pickle":["pickle","achar","avakaya","gongura","ooragaya"],"coconut_chutney":["coconut chutney","chutney","palli chutney","peanut chutney"],"mint_chutney":["green chutney","mint chutney","pudina chutney","tomato chutney","onion chutney"],"soup":["soup","tomato soup","sweet corn soup","manchow soup","hot and sour soup","chicken soup"],"honey":["honey","jaggery","gud","bellam"]};
+const ALIST=Object.entries(ALIASES).flatMap(([id,a])=>a.map(x=>[x,id])).sort((a,b)=>b[0].length-a[0].length);
+function localParse(text){
+  let t=' '+text.toLowerCase().replace(/[^a-z\s]/g,' ')+' ';const ids=new Set();
+  for(const [a,id] of ALIST){const re=new RegExp('\\b'+a+'\\b','g');if(re.test(t)){ids.add(id);t=t.replace(re,' ')}}
+  const left=t.split(/\s+/).filter(w=>w.length>2&&!['and','with','some','had','ate','for','the','lunch','dinner','breakfast','snack','then','also','little','bit','plate','cup','glass','bowl','two','one','three'].includes(w));
+  return {foods:[...ids],unknown:[...new Set(left)]};
+}
+let AI=null;
+(async()=>{try{AI=await claude.use('sample')}catch(e){AI=null}})();
+async function aiParse(text){
+  const list=FOODS.map(f=>f.id+': '+f.n).join('\n');
+  const v=await AI.json(`Map this description of what someone ate today to food IDs from the list below. Use the closest matching ID for Indian dishes and spelling variants. Put anything that matches no ID into "unknown" (short phrases). Return only JSON: {"foods":["id",...],"unknown":["phrase",...]}.\n\nIDs:\n${list}\n\nDescription: "${text}"`,{modelTier:'quick'});
+  const foods=(v&&Array.isArray(v.foods)?v.foods:[]).filter(id=>FMAP[id]);
+  return {foods,unknown:(v&&Array.isArray(v.unknown)?v.unknown:[]).map(String).slice(0,8)};
+}
+const SEV=[[0,'None'],[1,'Mild'],[2,'Moderate'],[3,'Severe']];
+const STEPS=[
+ {key:'diet',q:'Hi! Let\'s do today\'s gut check-in. 🌿 First: how does your diet look today?',type:'choice',opts:[['home','Mostly home-cooked'],['mixed','Mix of home and outside food'],['outside','Mostly outside or packaged food']]},
+ {key:'foods',q:'What did you eat today? Type it the way you\'d say it, e.g. <i>"idli and chai for breakfast, dal rice and curd for lunch, samosa in the evening"</i>.',type:'foods'},
+ {key:'regular',q:'Did you eat at regular times?',type:'choice',opts:[['yes','Yes'],['mostly','Mostly'],['no','No, skipped or very late meals']]},
+ {key:'water',q:'How much water did you drink today? (1 glass ≈ 250 ml)',type:'choice',opts:[[3,'0–4 glasses'],[6,'5–7 glasses'],[9,'8–10 glasses'],[11,'More than 10']]},
+ {key:'bm',q:'How many times did you poop today?',type:'choice',opts:[[0,'Not yet / none'],[1,'Once'],[2,'Twice'],[3,'3 or more']]},
+ {key:'bristol',q:'Which looked closest? (Bristol stool scale)',type:'choice',when:a=>a.bm>0,wide:true,opts:BRISTOL.map((d,i)=>[i+1,`Type ${i+1}: ${d}`])},
+ {key:'stoolColor',q:'What was the usual colour?',type:'choice',when:a=>a.bm>0,opts:[['brown','Brown'],['yellow','Yellow / light brown'],['green','Green'],['black','Black or tarry'],['red','Red or bloody'],['pale','Pale / clay-coloured']]},
+ {key:'urFreq',q:'How often did you urinate today?',type:'choice',opts:[[3,'Fewer than 4 times'],[6,'4–7 times'],[9,'8–10 times'],[11,'More than 10']]},
+ {key:'urine',q:'What colour was your urine, mostly?',type:'choice',opts:[['clear','Clear / colourless'],['pale','Pale yellow'],['dark','Dark yellow'],['amber','Amber or brown'],['red','Red or pink']]},
+ {key:'bloat',q:'Any bloating today?',type:'choice',opts:SEV},
+ {key:'pain',q:'Any stomach pain or cramps?',type:'choice',opts:SEV},
+ {key:'gas',q:'Any gas?',type:'choice',opts:SEV},
+ {key:'sleep',q:'How much did you sleep last night?',type:'choice',opts:[[4,'Under 5 h'],[5.5,'5–6 h'],[7.5,'7–8 h'],[9.5,'9 h or more']]},
+ {key:'stress',q:'How stressed did you feel today?',type:'choice',opts:[['low','Low'],['medium','Medium'],['high','High']]},
+ {key:'flags',q:'Last one, for safety. Have you had any of these recently? Select all that apply.',type:'multi',opts:[['weight','Unexplained weight loss'],['night','Symptoms wake me at night'],['vomit','Persistent vomiting'],['swallow','Difficulty swallowing'],['severe','Severe abdominal pain']]},
+];
+const CH={step:0,ans:{},foods:new Set(),done:false,hist:[],busy:false};
+const $=id=>document.getElementById(id);
+function chatToggle(force){
+  const c=$('chat'),on=force===undefined?!c.classList.contains('on'):force;
+  c.classList.toggle('on',on);$('fabDot').style.display='none';
+  if(on&&!$('chBody').children.length)chatStart();
+}
+function chatStart(){CH.step=0;CH.ans={};CH.foods=new Set();CH.done=false;CH.hist=[];$('chBody').innerHTML='';
+  if(S.checkins[dayKey(Date.now())])say('You already checked in today. Answering again will replace today\'s check-in.');
+  ask()}
+function say(html,cls='bot'){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;$('chBody').appendChild(d);$('chBody').scrollTop=1e9;return d}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function foot(html){$('chFoot').innerHTML=html}
+function ask(){
+  while(CH.step<STEPS.length&&STEPS[CH.step].when&&!STEPS[CH.step].when(CH.ans))CH.step++;
+  if(CH.step>=STEPS.length)return chatFinish();
+  const st=STEPS[CH.step];say(st.q);
+  if(st.type==='choice')foot(st.opts.map((o,i)=>`<button class="qr${st.wide?' wide':''}" onclick="pick(${i})">${o[1]}</button>`).join(''));
+  if(st.type==='multi'){CH.multi=new Set();renderMulti()}
+  if(st.type==='foods')renderFoodFoot();
+}
+function pick(i){const st=STEPS[CH.step],o=st.opts[i];say(esc(o[1]),'me');CH.ans[st.key]=o[0];
+  if(st.key==='stoolColor'&&['black','red','pale'].includes(o[0]))say('⚠ That stool colour can signal bleeding or a liver or bile problem. Please see a doctor soon, especially if it happens again. (Iron tablets and some foods like beetroot can also change stool colour.)','bot warn');
+  if(st.key==='urine'&&o[0]==='red')say('⚠ Red or pink urine can signal blood in the urine. Please see a doctor. (Beetroot can also cause this.)','bot warn');
+  if(st.key==='urine'&&o[0]==='amber')say('Amber or brown urine often means you need more water. If it stays dark after drinking more, see a doctor.');
+  CH.step++;ask()}
+function renderMulti(){const st=STEPS[CH.step];
+  foot(st.opts.map((o,i)=>`<button class="qr${CH.multi.has(o[0])?' on':''}" onclick="tog(${i})">${o[1]}</button>`).join('')+`<button class="qr wide" style="text-align:center" onclick="multiDone()">${CH.multi.size?'Done':'None of these'}</button>`)}
+function tog(i){const k=STEPS[CH.step].opts[i][0];CH.multi.has(k)?CH.multi.delete(k):CH.multi.add(k);renderMulti()}
+function multiDone(){const st=STEPS[CH.step];CH.ans.flags=[...CH.multi];say(CH.multi.size?st.opts.filter(o=>CH.multi.has(o[0])).map(o=>o[1]).join(', '):'None of these','me');
+  if(CH.multi.size)say('⚠ These symptoms need a doctor\'s evaluation. Please book an appointment. I\'ll still save your check-in, but I won\'t suggest home remedies.','bot warn');
+  CH.step++;ask()}
+function renderFoodFoot(){
+  foot(`<div class="ch-in"><input type="text" id="foodIn" placeholder="${CH.foods.size?'Add more, or tap Done':'e.g. poha, chai, rajma rice'}" onkeydown="if(event.key==='Enter')sendFood()"><button class="primary" onclick="sendFood()">Send</button></div>`+
+   (CH.foods.size?[...CH.foods].map(id=>`<button class="qr on" title="Tap to remove" onclick="CH.foods.delete('${id}');renderFoodFoot()">${FMAP[id].n} ✕</button>`).join('')+`<button class="qr wide" style="text-align:center" onclick="foodsDone()">Done, that's everything</button>`:''));
+  setTimeout(()=>{const i=$('foodIn');if(i)i.focus()},50);
+}
+async function sendFood(){
+  const i=$('foodIn'),t=i.value.trim();if(!t||CH.busy)return;i.value='';say(esc(t),'me');
+  CH.busy=true;const ty=say('<span class="typing">Reading your meals…</span>');let r;
+  try{if(AI)r=await aiParse(t)}catch(e){r=null}
+  if(!r||(!r.foods.length&&!r.unknown.length))r=localParse(t);
+  ty.remove();CH.busy=false;
+  r.foods.forEach(id=>CH.foods.add(id));
+  let m=r.foods.length?`Got it: <b>${r.foods.map(id=>FMAP[id].n).join(', ')}</b>.`:'I couldn\'t match any foods in that.';
+  if(r.unknown.length)m+=` I don't have nutrition data for: <i>${r.unknown.map(esc).join(', ')}</i>, so I'll leave ${r.unknown.length>1?'them':'it'} out.`;
+  say(m+' Tap an item below to remove it, add more, or tap <b>Done</b>.');renderFoodFoot();
+}
+function foodsDone(){CH.ans.foods=[...CH.foods];CH.step++;ask()}
+
+/* ---------- Score ---------- */
+function gutScore(c){
+  const F=(c.foods||[]).map(id=>FMAP[id]).filter(Boolean);
+  const fib=F.reduce((a,f)=>a+f.fib,0), groups=new Set(F.flatMap(f=>f.tags).filter(t=>t!=='caffeine')).size, fried=F.filter(f=>f.tags.includes('fried')).length, fod=F.reduce((a,f)=>a+f.fod,0);
+  const C=[];
+  let st,sw;
+  if(!c.bm){st=13;sw='No bowel movement today. Every 1–3 days can be normal, but daily is ideal.'}
+  else{st={1:5,2:14,3:22,4:25,5:16,6:8,7:3}[c.bristol];sw=c.bristol<=2?'Hard stools suggest constipation.':c.bristol>=6?'Loose stools; watch hydration.':'Stool form in the healthy range (type 3–4).';if(c.bm>=3){st-=5;sw+=' 3+ times a day is more frequent than usual.'}}
+  if(['black','red','pale'].includes(c.stoolColor)){st=0;sw='Unusual stool colour: needs a doctor\'s check.'}
+  C.push(['Stool',st,25,sw]);
+  const sym=(c.bloat||0)+(c.pain||0)+(c.gas||0);
+  C.push(['Symptoms',Math.round(25*(1-sym/9)),25,sym?`Symptom load ${sym}/9 (bloating ${c.bloat}, pain ${c.pain}, gas ${c.gas}).`:'No bloating, pain or gas.']);
+  const fs=Math.min(12,12*fib/25), ds=Math.min(8,groups*1.6), hs=Math.max(0,({home:5,mixed:3,outside:1}[c.diet]??3)-fried);
+  C.push(['Diet',Math.round(fs+ds+hs),25,`~${fib.toFixed(0)} g fibre (target 25–30 g), ${groups} food groups, ${fried} fried item${fried===1?'':'s'}.`]);
+  const ws=Math.min(10,(c.water||0)*10/8), us={clear:4,pale:5,dark:2,amber:0,red:0}[c.urine]??3;
+  C.push(['Hydration',Math.round(ws+us),15,`~${((c.water||0)*0.25).toFixed(1)} L water, urine ${({clear:'clear',pale:'pale yellow',dark:'dark yellow',amber:'amber',red:'red/pink'})[c.urine]||'not reported'}${c.urFreq<=3?', urinating fewer than 4 times a day (often a sign of low intake)':''}.`]);
+  const sl={4:0,5.5:2,7.5:4,9.5:3}[c.sleep]??2, sr={low:3,medium:2,high:0}[c.stress]??2, rg={yes:3,mostly:2,no:0}[c.regular]??2;
+  C.push(['Lifestyle',sl+sr+rg,10,`Sleep ${({4:'under 5 h',5.5:'5–6 h',7.5:'7–8 h',9.5:'9 h+'})[c.sleep]||'?'}, ${c.stress||'?'} stress, ${({yes:'regular',mostly:'mostly regular',no:'irregular'})[c.regular]||'?'} meals.`]);
+  const total=C.reduce((a,x)=>a+x[1],0);
+  const red=[...(c.flags||[])];if(['black','red','pale'].includes(c.stoolColor))red.push(c.stoolColor==='red'?'blood':c.stoolColor);if(c.urine==='red')red.push('urinered');
+  return {total,C,fib,groups,fried,fod,F,red};
+}
+const band=t=>t>=80?['Good','var(--good)']:t>=60?['Fair','var(--turmeric)']:['Needs attention','var(--crit)'];
+function dairyFlag(){if(S.syms.length<20)return false;const r=associations().rows.find(x=>x.tag==='dairy');return !!(r&&r.bonf&&r.diff>0)}
+
+function chatFinish(){
+  const now=Date.now(),k=dayKey(now),c=Object.assign({date:k},CH.ans);
+  const old=S.checkins[k];
+  if(old&&old.refs){S.meals=S.meals.filter(m=>m.t!==old.refs.meal);S.syms=S.syms.filter(s=>s.t!==old.refs.sym);S.bowel=S.bowel.filter(b=>!old.refs.bow.includes(b.t))}
+  const t0=new Date();t0.setHours(12,0,0,0);
+  const mealT=Math.min(t0.getTime(),now-60e3), refs={meal:mealT,sym:now,bow:[]};
+  if(c.foods&&c.foods.length)S.meals.push({t:mealT,foods:c.foods});
+  const sc=gutScore(c);
+  S.syms.push({t:now,bloat:c.bloat||0,pain:c.pain||0,gas:c.gas||0,flags:sc.red});
+  for(let i=0;i<(c.bm||0);i++){const t=now-(i+1)*3*H;refs.bow.push(t);S.bowel.push({t,b:c.bristol||4})}
+  S.water[k]=Math.max(S.water[k]||0,(c.water||0)*250);
+  c.refs=refs;S.checkins[k]=c;save();window.REPDAY=k;
+  const [b]=band(sc.total);
+  say(`Thanks! Today's gut wellness score: <b>${sc.total}/100 (${b})</b>.`+(sc.red.length?'<br>⚠ You reported a red-flag symptom, so please see a doctor.':''));
+  CH.done=true;
+  foot(`<button class="qr wide" style="text-align:center;background:var(--accent);color:#fff" onclick="window.REPDAY=dayKey(Date.now());location.hash='report';renderReport();chatToggle(false)">Open my gut report</button>`+(AI?`<div class="ch-in" style="margin-top:4px"><input type="text" id="askIn" placeholder="Ask about your report…" onkeydown="if(event.key==='Enter')askAI()"><button onclick="askAI()">Ask</button></div>`:''));
+  if(AI)say('You can also ask me questions about your report, e.g. <i>"Why is my diet score low?"</i>');
+  if(location.hash.slice(1)==='report'||!location.hash)renderReport();
+}
+async function askAI(){
+  const i=$('askIn'),q=i.value.trim();if(!q||CH.busy)return;i.value='';say(esc(q),'me');
+  const c=S.checkins[dayKey(Date.now())],sc=gutScore(c);
+  const ctx={checkin:{diet:c.diet,foods:sc.F.map(f=>f.n),water_glasses:c.water,bowel_movements:c.bm,bristol:c.bristol,stool_colour:c.stoolColor,urine_colour:c.urine,urination_per_day:c.urFreq,bloating:c.bloat,pain:c.pain,gas:c.gas,sleep_h:c.sleep,stress:c.stress,red_flags:sc.red},score:{total:sc.total,parts:sc.C.map(x=>({name:x[0],points:x[1],max:x[2],why:x[3]}))},prakriti:S.prakriti?{vata:S.prakriti[0],pitta:S.prakriti[1],kapha:S.prakriti[2]}:null,dairy_linked_to_symptoms_in_history:dairyFlag()};
+  if(!CH.hist.length)CH.hist.push({role:'user',content:`You are the assistant inside AyurGut, a student wellness-tracking prototype. Answer the user's questions about their gut wellness report using ONLY the data below. Rules: never diagnose; if red_flags is non-empty, tell them to see a doctor before anything else; label Ayurvedic advice as traditional with limited scientific evidence; prefer kitchen remedies (jeera, ajwain, saunf, ginger, hing) and never give herbal supplement doses; plain language; at most 110 words; no markdown headers.\n\nDATA: ${JSON.stringify(ctx)}\n\nReply "Ready." to this message.`},{role:'assistant',content:'Ready.'});
+  CH.hist.push({role:'user',content:q});
+  CH.busy=true;const m=say('<span class="typing">Thinking…</span>');
+  try{const r=await AI(CH.hist,{modelTier:'quick',cache:false,onText:({text})=>{m.textContent=text;$('chBody').scrollTop=1e9}});m.textContent=r.text;CH.hist.push({role:'assistant',content:r.text})}
+  catch(e){CH.hist.pop();m.textContent=e&&e.code==='rate_limited'?'Too many questions at once. Wait a moment and try again.':e&&e.code==='not_granted'?'AI answers are not enabled for this page.':'Sorry, I could not answer that right now.'}
+  CH.busy=false;
+}
+
+/* ---------- Report ---------- */
+function renderReport(){
+  const days=Object.keys(S.checkins||{}).sort().reverse(),sel=$('repDay');
+  $('repEmpty').style.display=days.length?'none':'block';$('repBody').style.display=days.length?'block':'none';$('repFlags').innerHTML='';
+  if(!days.length){sel.innerHTML='';return}
+  const cur=(window.REPDAY&&days.includes(REPDAY))?REPDAY:days.includes(sel.value)?sel.value:days[0];window.REPDAY=null;
+  sel.innerHTML=days.map(d=>`<option value="${d}" ${d===cur?'selected':''}>${fmtD(d)}${d===dayKey(Date.now())?' (today)':''}</option>`).join('');
+  const c=S.checkins[cur],sc=gutScore(c),[bn,bc]=band(sc.total);
+  if(sc.red.length)$('repFlags').innerHTML=`<div class="banner crit"><b>⚠ Red-flag symptom reported:</b> ${sc.red.map(f=>(FLAGS.find(x=>x[0]===f)||[0,f])[1]).join(', ')}. Please see a doctor. Home remedies are hidden for this day.</div>`;
+  const R=54,L=2*Math.PI*R;
+  $('ring').innerHTML=`<svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Score ${sc.total} of 100"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--grid)" stroke-width="12"/><circle cx="70" cy="70" r="${R}" fill="none" stroke="${bc}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L*sc.total/100} ${L}" transform="rotate(-90 70 70)"/><text x="70" y="78" text-anchor="middle" font-size="34" font-weight="700" class="ring-txt" fill="var(--ink)">${sc.total}</text><text x="70" y="98" text-anchor="middle" font-size="12" fill="var(--muted)">/ 100</text></svg>`;
+  $('band').textContent=bn;$('band').style.color=bc;
+  const weak=sc.C.slice().sort((a,b)=>a[1]/a[2]-b[1]/b[2])[0];
+  $('bandNote').textContent=`${fmtD(cur)} · weakest area: ${weak[0].toLowerCase()}`;
+  $('comps').innerHTML=sc.C.map(x=>`<div class="comp"><b>${x[0]}</b><div class="track"><div class="bar" style="width:${100*x[1]/x[2]}%"></div></div><span class="small" style="text-align:right">${x[1]}/${x[2]}</span><div class="why">${x[3]}</div></div>`).join('');
+  const pts=Object.keys(S.checkins).sort().slice(-28).map(k=>({k,v:gutScore(S.checkins[k]).total}));
+  lineChart($('ch-score'),pts,{ymax:100,step:25,n1:'Score',n2:'7-day mean',dp:0});
+  const tagsAte=[...new Set(sc.F.flatMap(f=>f.tags))].map(t=>TAGS[t]).filter(Boolean);
+  $('diet').innerHTML=sc.F.length?`<div class="chips" style="max-height:none">${sc.F.map(f=>`<span class="chip">${f.n}<span class="f">${FODL[f.fod]}</span></span>`).join('')}</div>
+   <table style="margin-top:8px"><tr><td>Estimated fibre</td><td class="num">~${sc.fib.toFixed(0)} g <span class="muted">/ 25–30 g target</span></td></tr><tr><td>Food groups</td><td class="num">${sc.groups}</td></tr><tr><td>FODMAP load</td><td class="num">${sc.fod} points</td></tr><tr><td>Fried items</td><td class="num">${sc.fried}</td></tr><tr><td>Diet type</td><td class="num">${({home:'Mostly home-cooked',mixed:'Mixed',outside:'Mostly outside'})[c.diet]||'–'}</td></tr></table>
+   <p class="small muted">Groups: ${tagsAte.join(', ')}. Fibre values are approximate per serving.</p>`:'<p class="muted small">No foods logged for this day.</p>';
+  const ev=[];
+  if(sc.fib<20)ev.push('Raise fibre gradually: add a vegetable, fruit (papaya, banana) or a legume to each meal. Fibre feeds healthy gut bacteria and softens stool.');
+  if((c.water||0)<8||['dark','amber'].includes(c.urine))ev.push('Drink more water through the day: aim for pale-yellow urine.');
+  if(sc.fried>=2||c.diet==='outside')ev.push('Cut back on fried and outside food; they are linked with acidity and irregular digestion.');
+  if(c.bristol&&c.bristol<=2)ev.push('For hard stools: more fibre, more fluids, and daily walking.');
+  if(c.bristol>=6)ev.push('For loose stools: drink ORS to replace fluids. See a doctor if it lasts more than 2 days or you see blood.');
+  if(c.sleep<7)ev.push('Aim for 7–8 h of sleep; poor sleep is linked with worse gut symptoms.');
+  if(c.stress==='high')ev.push('High stress can worsen bloating and pain (the gut–brain axis). Try a short walk or breathing exercise after meals.');
+  if(c.regular==='no')ev.push('Eat at regular times; skipped and late meals often worsen acidity and bloating.');
+  if(dairyFlag())ev.push('Your logged history links dairy with higher symptoms. Test it with an <a href="#trial">elimination trial</a>.');
+  if(!ev.length)ev.push('Nothing stands out today. Keep logging daily: patterns only show up over 2–3 weeks.');
+  $('evid').innerHTML=`<ul class="tips small">${ev.map(e=>`<li>${e}</li>`).join('')}</ul>`;
+  if(sc.red.length){$('remedy').innerHTML='<p class="small" style="color:var(--crit)">Hidden: please see a doctor about the red-flag symptom first.</p>';return}
+  const rm=[],dairy=dairyFlag();
+  if(c.bloat||c.gas)rm.push(['For gas and bloating','Jeera (cumin) water, or a pinch of ajwain (carom seeds) with warm water after meals. Chew a few saunf (fennel) seeds after eating. Add hing (asafoetida) when cooking dal and other legumes.']);
+  if(c.pain)rm.push(['For mild cramps','Fresh ginger tea (a few slices simmered in water). See a doctor if pain is severe or keeps coming back.']);
+  if((c.bristol&&c.bristol<=2)||c.bm===0)rm.push(['For constipation','A glass of warm water first thing in the morning; soaked raisins or figs. Triphala is a traditional preparation for this, but ask a doctor before taking any herbal supplement, especially if pregnant or on medication.']);
+  if(c.bristol>=6)rm.push(['For loose stools',dairy?'Plain khichdi or banana. Skip buttermilk: your history links dairy with symptoms.':'Buttermilk with roasted jeera, plain khichdi or banana. Keep up fluids.']);
+  if(!rm.length)rm.push(['Daily habit','Warm water with meals and a short walk after dinner are commonly advised in Ayurveda to support digestion.']);
+  let h=rm.map(r=>`<p class="small" style="margin:6px 0"><b>${r[0]}:</b> ${r[1]}</p>`).join('');
+  if(S.prakriti){const dom=DOSHA[S.prakriti.indexOf(Math.max(...S.prakriti))];h+=`<div class="small ink2" style="margin-top:10px"><b>For your ${dom} tendency</b></div><ul class="tips small">${DTIPS[dom].slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ul>`}
+  else h+='<p class="small muted">Take the <a href="#prakriti">Prakriti questionnaire</a> for dosha-based suggestions.</p>';
+  $('remedy').innerHTML=h;
+}
+
+/* ---------- Demo check-ins ---------- */
+const _baseDemo=loadDemo;
+loadDemo=function(){
+  _baseDemo();const R=rng(99),pick=a=>a[Math.floor(R()*a.length)];S.checkins={};
+  const t0=new Date();t0.setHours(0,0,0,0);
+  for(let d=1;d<=21;d++){
+    const day=t0.getTime()-d*D,k=dayKey(day);
+    const ms=S.meals.filter(m=>dayKey(m.t)===k),ss=S.syms.filter(s=>dayKey(s.t)===k),bw=S.bowel.filter(b=>dayKey(b.t)===k);
+    const foods=[...new Set(ms.flatMap(m=>m.foods))],avg=key=>Math.round(mean(ss.map(s=>s[key]))||0);
+    const w=Math.round((S.water[k]||1500)/250);
+    S.checkins[k]={date:k,diet:foods.some(id=>FMAP[id].tags.includes('fried'))?'mixed':'home',foods,regular:pick(['yes','mostly','mostly','no']),water:w,bm:bw.length,bristol:bw[0]?bw[0].b:undefined,stoolColor:bw.length?'brown':undefined,urFreq:pick([6,6,9]),urine:w>=8?'pale':'dark',bloat:avg('bloat'),pain:avg('pain'),gas:avg('gas'),sleep:pick([5.5,7.5,7.5,9.5]),stress:pick(['low','medium','medium','high']),flags:[]};
+  }
+  save();render();
+};
+
+/* ---------- Boot ---------- */
+render();
+setTimeout(()=>{if(!S.checkins[dayKey(Date.now())]){let seen=false;try{seen=sessionStorage.getItem('ag_prompt')===dayKey(Date.now())}catch(e){}
+  if(!seen){try{sessionStorage.setItem('ag_prompt',dayKey(Date.now()))}catch(e){}chatToggle(true)}else $('fabDot').style.display='block'}},1200);
+</script>
+</body>
+</html>
